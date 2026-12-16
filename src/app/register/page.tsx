@@ -40,6 +40,16 @@ export default async function RegisterPage({
           <form action={signUp}>
             <label htmlFor="name">Full name</label>
             <input id="name" name="name" autoComplete="name" minLength={2} maxLength={80} required />
+            <label htmlFor="profile_bio">
+              Short biography <span className="label-hint">Optional · up to 300 characters</span>
+            </label>
+            <textarea
+              id="profile_bio"
+              name="profile_bio"
+              rows={3}
+              maxLength={300}
+              placeholder="Share a little about yourself."
+            />
             <label htmlFor="email">Email address</label>
             <input id="email" name="email" type="email" autoComplete="email" required />
             <label htmlFor="password">Password <span className="label-hint">At least 12 characters</span></label>

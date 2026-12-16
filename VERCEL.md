@@ -6,12 +6,14 @@ The former PHP, MySQL and Cloudflare R2 deployment is no longer used.
 
 ## 1. Create Supabase project
 
-Create a Supabase project, then open **SQL Editor** and run
-`supabase/migrations/20261216000000_initial_schema.sql`. The migration creates
-the newsroom tables, row-level security policies, role-review and publishing
-functions, and a private `newsroom-media` Storage bucket. Do not make the bucket
-public: published image URLs are signed by the server, while drafts remain
-private.
+Create a Supabase project, then open **SQL Editor** and run the contents of each
+SQL file in `supabase/migrations/` in filename order (paste the SQL, not the file
+path). The initial migration creates the newsroom tables, row-level security
+policies, role-review and publishing functions, and a private `newsroom-media`
+Storage bucket. Later migrations update the signup trigger to save new members'
+optional biographies. On an existing project, run only migrations added since
+its last migration. Do not make the bucket public: published image URLs are
+signed by the server, while drafts remain private.
 
 In **Authentication → URL Configuration**, set the Site URL to your production
 Vercel domain. Add the production domain and any preview domains to Redirect

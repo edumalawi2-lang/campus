@@ -27,7 +27,7 @@ export default async function HomePage() {
       <section className="hero">
         <div className="hero-content">
           <p className="eyebrow"><span className="eyebrow-dot" /> THE CAMPUS, IN FOCUS</p>
-          <h1>Stories that <span>move</span> us.</h1>
+          <h1 className="hero-title">Get Buzz, <span>Share The Vibes</span></h1>
           <p className="hero-intro">
             Independent news, fresh perspectives and the everyday stories shaping
             life at Mzuzu University.

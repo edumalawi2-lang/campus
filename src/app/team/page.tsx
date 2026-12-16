@@ -65,17 +65,42 @@ export default async function TeamPage() {
       <p className="news-kicker">THE PEOPLE BEHIND THE STORIES</p>
       <h1 className="content-title">Meet the team</h1>
       <p className="content-intro">A newsroom shaped by curious minds and many points of view.</p>
-      <div className="article-list" style={{ marginTop: 32 }}>
-        {members.map((member) => (
-          <article className="article-card article-card-content" key={member.id}>
-            {member.imageUrl ? (
-              <Image src={member.imageUrl} alt="" width={300} height={300} unoptimized style={{ width: 90, height: 90, borderRadius: "50%", objectFit: "cover" }} />
-            ) : null}
-            <h2>{member.name}</h2>
-            <p className="article-meta">{member.roles.join(" · ")}</p>
-            {member.profile_bio ? <p>{member.profile_bio}</p> : null}
-          </article>
-        ))}
+      <div className={members.length === 1 ? "team-grid team-grid-single" : "team-grid"}>
+        {members.map((member, index) => {
+          const initials = member.name
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part[0])
+            .join("")
+            .toUpperCase();
+
+          return (
+            <article className="team-card" key={member.id}>
+              <div className="team-card-cover">
+                <span>NEWSROOM / {String(index + 1).padStart(2, "0")}</span>
+                <b aria-hidden="true">✳</b>
+              </div>
+              <div className="team-card-body">
+                {member.imageUrl ? (
+                  <Image
+                    className="team-member-avatar team-member-photo"
+                    src={member.imageUrl}
+                    alt={`${member.name} profile photo`}
+                    width={116}
+                    height={116}
+                    unoptimized
+                  />
+                ) : (
+                  <div className="team-member-avatar" aria-hidden="true">{initials}</div>
+                )}
+                <span className="team-position">{member.roles.join(" · ")}</span>
+                <h2>{member.name}</h2>
+                {member.profile_bio ? <p className="team-card-bio">{member.profile_bio}</p> : null}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import "./globals.css";
 
@@ -11,11 +12,35 @@ export const metadata: Metadata = {
   description: "Campus news, student life and voices from the Mzuzu University community.",
 };
 
+function BrandLogos() {
+  return (
+    <span className="brand-logos" aria-hidden="true">
+      <Image
+        className="brand-logo-campus"
+        src="/assets/images/campus-buzz%20logo.jpg"
+        alt=""
+        width={48}
+        height={48}
+      />
+      <span className="brand-logo-divider" />
+      <span className="brand-logo-university">
+        <Image
+          className="brand-logo-university-image"
+          src="/assets/images/mzuni-logo.png"
+          alt=""
+          width={44}
+          height={48}
+        />
+      </span>
+    </span>
+  );
+}
+
 function SiteHeader() {
   return (
     <header className="site-header">
       <Link className="brand" href="/" aria-label="Campus Buzz home">
-        <span className="brand-mark">CB</span>
+        <BrandLogos />
         <span className="brand-copy">
           <strong>Campus Buzz</strong>
           <small>MZUZU UNIVERSITY NEWSROOM</small>
@@ -26,8 +51,10 @@ function SiteHeader() {
         <Link className="nav-link" href="/about">About</Link>
         <Link className="nav-link" href="/team">Our team</Link>
         <Link className="nav-link" href="/contact">Contact</Link>
-        <Link className="button button-small" href="/dashboard">Newsroom <span>↗</span></Link>
       </nav>
+      <span className="mobile-university-mark" aria-hidden="true">
+        <Image src="/assets/images/mzuni-logo.png" alt="" width={36} height={40} />
+      </span>
     </header>
   );
 }
@@ -38,7 +65,7 @@ function SiteFooter() {
       <div className="footer-main">
         <div className="footer-about">
           <Link className="brand footer-brand" href="/">
-            <span className="brand-mark">CB</span>
+            <BrandLogos />
             <span className="brand-copy">
               <strong>Campus Buzz</strong>
               <small>MZUZU UNIVERSITY NEWSROOM</small>

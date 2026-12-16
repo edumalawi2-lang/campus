@@ -21,6 +21,7 @@ export async function signIn(formData: FormData) {
 
 export async function signUp(formData: FormData) {
   const name = value(formData, "name");
+  const bio = value(formData, "profile_bio");
   const email = value(formData, "email").toLowerCase();
   const password = value(formData, "password");
   const requestedRoles = formData
@@ -28,7 +29,7 @@ export async function signUp(formData: FormData) {
     .filter((entry): entry is string => typeof entry === "string");
   const allowedRoles = new Set(["reporter", "writer", "editor", "publisher"]);
 
-  if (name.length < 2 || name.length > 80 || !email || password.length < 12) {
+  if (name.length < 2 || name.length > 80 || bio.length > 300 || !email || password.length < 12) {
     redirect("/register?error=invalid");
   }
   if (
@@ -46,7 +47,11 @@ export async function signUp(formData: FormData) {
     password,
     options: {
       emailRedirectTo: new URL("/auth/confirm", siteUrl).toString(),
-      data: { full_name: name, requested_roles: [...new Set(requestedRoles)] },
+      data: {
+        full_name: name,
+        profile_bio: bio,
+        requested_roles: [...new Set(requestedRoles)],
+      },
     },
   });
 

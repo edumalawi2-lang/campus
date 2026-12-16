@@ -5,8 +5,9 @@ Auth, Postgres and private Storage.
 
 ## Local setup
 
-1. Create a Supabase project and run the SQL migration in
-   `supabase/migrations/20261216000000_initial_schema.sql`.
+1. Create a Supabase project and run the contents of the SQL migrations in
+   `supabase/migrations/` in filename order. On an existing project, run only
+   migrations added since its last migration.
 2. Copy `.env.example` to `.env.local` and add the project URL, anon key and
    server-only service-role key.
 3. Run `npm install` and `npm run dev`.

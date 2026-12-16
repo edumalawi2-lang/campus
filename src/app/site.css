@@ -21,7 +21,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .site-header { width: min(1240px, calc(100% - 80px)); height: 92px; margin: auto; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 12px; }
-.brand-mark { width: 43px; height: 43px; display: grid; place-items: center; color: white; background: var(--purple); border-radius: 50%; font-family: var(--display); font-size: 15px; font-weight: 800; letter-spacing: -1px; }
+.brand-logos { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; }
+.brand-logo-campus { width: 46px; height: 46px; display: block; border: 1px solid rgba(33,27,42,.1); border-radius: 10px; object-fit: cover; }
+.brand-logo-divider { width: 1px; height: 34px; background: var(--line); }
+.brand-logo-university { width: 42px; height: 46px; display: grid; place-items: center; overflow: hidden; border-radius: 8px; background: white; }
+.brand-logo-university-image { width: 100%; height: 100%; display: block; object-fit: contain; }
+.mobile-university-mark { display: none; }
 .brand-copy { display: grid; gap: 4px; }
 .brand-copy strong { font-family: var(--display); font-size: 17px; font-weight: 800; letter-spacing: -.7px; }
 .brand-copy small { color: var(--muted); font: 9px var(--mono); letter-spacing: .5px; }
@@ -40,6 +45,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .eyebrow { margin: 0 0 20px; color: var(--purple); font: 10px var(--mono); letter-spacing: 1.1px; }
 .eyebrow-dot { width: 7px; height: 7px; display: inline-block; margin-right: 7px; border-radius: 50%; background: var(--yellow); vertical-align: 1px; }
 .hero h1, .auth-aside h1 { margin: 0; font: 800 clamp(52px, 6.4vw, 82px)/.99 var(--display); letter-spacing: -5.7px; }
+.hero .hero-title { font-size: clamp(50px, 5.3vw, 72px); letter-spacing: -5px; }
 .hero h1 span, em { color: var(--purple); font-style: normal; }
 .hero-intro { max-width: 400px; margin: 24px 0 28px; color: #645d6b; font-size: 15px; line-height: 1.8; }
 .hero-actions { display: flex; align-items: center; gap: 26px; }
@@ -97,7 +103,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .footer-main { width: min(1160px, 100%); display: grid; grid-template-columns: 1.7fr .8fr .8fr; gap: 72px; margin: 0 auto; padding-bottom: 38px; }
 .footer-about { max-width: 380px; }
 .footer-brand { gap: 11px; }
-.footer-brand .brand-mark { width: 39px; height: 39px; color: var(--purple-dark); background: var(--yellow); font-size: 13px; }
+.footer-brand .brand-logo-campus { width: 40px; height: 40px; border-radius: 8px; }
+.footer-brand .brand-logo-divider { height: 30px; }
+.footer-brand .brand-logo-university { width: 36px; height: 40px; }
 .footer-brand .brand-copy strong { color: white; font-size: 15px; }
 .footer-brand .brand-copy small { color: #c3b8d0; font-size: 8px; }
 .footer-about > p { max-width: 330px; margin: 18px 0 0; color: #c9c0d2; font-size: 12px; line-height: 1.8; }
@@ -141,6 +149,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .auth-card input, .auth-card select { width: 100%; height: 45px; margin: 0 0 17px; padding: 0 12px; border: 1px solid #e3dee7; border-radius: 2px; outline: none; color: var(--ink); background: #fff; font-size: 12px; }
 .auth-card input:focus, .auth-card select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(187, 48, 62, .1); }
 .auth-card input::placeholder { color: #aaa3ae; }
+.auth-card textarea { width: 100%; min-height: 86px; margin: 0 0 17px; padding: 10px 12px; resize: vertical; border: 1px solid #e3dee7; border-radius: 2px; outline: none; color: var(--ink); background: #fff; font: 12px/1.6 var(--sans); }
+.auth-card textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(187, 48, 62, .1); }
 .label-hint { color: #8a828f; font-size: 9px; font-weight: 400; }
 .form-submit { width: 100%; margin-top: 5px; }
 .form-switch { margin: 20px 0 0; color: var(--muted); text-align: center; font-size: 11px; }
@@ -153,6 +163,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .register-layout .auth-card { padding: 30px 35px; }
 .register-layout .form-intro { margin-bottom: 18px; }
 .register-layout .auth-card input, .register-layout .auth-card select { height: 40px; margin-bottom: 12px; }
+.register-layout .auth-card textarea { min-height: 72px; margin-bottom: 12px; }
 .role-choice-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
 .role-choice-group legend { margin-bottom: 8px; color: #39313f; font-size: 11px; font-weight: 700; }
 .auth-card .role-choice { display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin: 0; padding: 10px; border: 1px solid #e3dee7; border-radius: 3px; cursor: pointer; }
@@ -295,15 +306,21 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 620px) {
     .site-header { width: calc(100% - 36px); height: 74px; }
-    .brand-mark { width: 37px; height: 37px; }
+    .site-header .brand-logo-divider, .site-header .brand-logo-university { display: none; }
+    .brand-logos { gap: 5px; }
+    .brand-logo-campus { width: 36px; height: 36px; border-radius: 8px; }
+    .brand { gap: 9px; }
     .brand-copy strong { font-size: 15px; }
     .brand-copy small { font-size: 7px; }
     .main-nav { gap: 13px; }
     .main-nav .nav-link { display: none; }
     .main-nav .button { min-height: 36px; padding: 0 11px; font-size: 10px; }
+    .mobile-university-mark { width: 33px; height: 36px; display: grid; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: white; }
+    .mobile-university-mark img { width: 100%; height: 100%; display: block; object-fit: contain; }
     .hero { min-height: 720px; padding: 64px 25px 58px; }
     .hero-content { width: 100%; }
     .hero h1 { font-size: 63px; letter-spacing: -4px; }
+    .hero .hero-title { font-size: clamp(42px, 12vw, 54px); letter-spacing: -3px; }
     .hero-intro { max-width: 340px; font-size: 13px; }
     .hero-actions { align-items: flex-start; flex-direction: column; gap: 17px; }
     .hero-note { margin-top: 28px; font-size: 7px; }
@@ -331,6 +348,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
     .footer-bottom { align-items: flex-start; flex-wrap: wrap; gap: 10px 18px; font-size: 7px; }
     .footer-bottom > span:nth-child(2) { order: 1; width: 100%; }
     .footer-brand { width: 100%; }
+    .footer-brand .brand-logo-campus { width: 40px; height: 40px; }
+    .footer-brand .brand-logo-university { width: 36px; height: 40px; }
 
     .auth-header { width: calc(100% - 36px); }
     .auth-header > .text-link { font-size: 10px; }
@@ -396,6 +415,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
     .role-pill { padding: 5px 7px; font-size: 8px; }
 }
 @media (max-width: 360px) {
+    .brand { gap: 6px; }
+    .brand-logos { gap: 3px; }
+    .brand-logo-campus { width: 32px; height: 32px; border-radius: 7px; }
+    .brand-copy { min-width: 0; gap: 3px; }
+    .brand-copy strong { font-size: 14px; }
+    .brand-copy small { font-size: 6px; letter-spacing: 0; }
+    .main-nav { gap: 8px; }
+    .main-nav .button { gap: 7px; padding: 0 8px; font-size: 9px; }
+    .hero .hero-title { font-size: 40px; letter-spacing: -2.7px; }
+    .mobile-university-mark { width: 29px; height: 32px; }
     .footer-main { grid-template-columns: 1fr; gap: 23px; }
     .footer-about { grid-column: auto; }
 }
@@ -771,6 +800,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .team-banner-university-logo { width: 150px; height: 160px; display: grid; flex: 0 0 auto; place-items: center; overflow: hidden; padding: 8px; border: 1px solid rgba(255,255,255,.8); border-radius: 17px; background: rgba(255,255,255,.96); box-shadow: 0 12px 27px rgba(0,0,0,.2); }
 .team-banner-university-logo img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 21px; }
+.team-grid.team-grid-single { grid-template-columns: min(100%, 380px); justify-content: center; }
 .team-card { min-width: 0; overflow: hidden; border: 1px solid var(--news-line); border-radius: 13px; background: var(--news-white); box-shadow: 0 8px 24px rgba(20, 32, 49, .07); transition: transform .2s, box-shadow .2s; }
 .team-card:hover { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(20, 32, 49, .11); }
 .team-card-cover { position: relative; height: 116px; display: flex; align-items: flex-start; justify-content: space-between; overflow: hidden; padding: 17px 19px; color: white; background: linear-gradient(125deg, #142031 0%, #263c55 62%, #a92c3a 150%); }
