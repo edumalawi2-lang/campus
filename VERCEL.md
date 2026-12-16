@@ -1,6 +1,6 @@
 # Deploying Campus Buzz on Vercel
 
-Campus Buzz is a PHP/Apache application. Vercel does not provide an official PHP runtime, so this setup uses Vercel's **Beta Container Runtime** to run the root `Dockerfile`.
+Campus Buzz is a PHP/Apache application. Vercel does not provide an official PHP runtime, so this setup uses Vercel's [Beta Container Runtime](https://vercel.com/docs/functions/runtimes/container) to run the root `Dockerfile`.
 
 ## Required external services
 
@@ -43,11 +43,15 @@ Set `R2_REGION` to `auto` if your provider requires an explicit region. Never pu
 
 Deploy a preview first, configure its exact origin in R2 CORS, and verify login, profile images, draft uploads, publishing, and that unpublished images are inaccessible while signed out. Then configure the production domain/origin and deploy to production.
 
+After the first deployment, visit `/pages/setup` and create the initial administrator account.
+
 ## Existing uploads and secrets
 
 Images previously stored in `storage/profile-images` or `storage/featured-images` are not copied automatically. Upload those files to R2 using the corresponding `profile-images/<user-id>/...` or `featured-images/<user-id>/...` key structure and update the database values before switching an existing site.
 
 `storage/config.php` is tracked in this repository. The Docker build excludes it, but check whether it contains real credentials. If it does, remove it from Git history as appropriate and rotate those credentials before deploying.
+
+The Docker build also excludes `temporary-hosting-diagnostic.php`; remove that diagnostic endpoint and rotate its embedded access token if the repository is public.
 
 ## Operational notes
 

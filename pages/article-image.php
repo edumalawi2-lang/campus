@@ -54,6 +54,10 @@ if (media_storage_uses_r2()) {
             'Key' => $path,
         ]);
     } catch (Throwable $error) {
+        if (method_exists($error, 'getStatusCode') && $error->getStatusCode() === 404) {
+            http_response_code(404);
+            exit;
+        }
         error_log('Featured image retrieval failed: ' . $error->getMessage());
         http_response_code(500);
         exit;

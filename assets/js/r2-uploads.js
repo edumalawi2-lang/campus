@@ -29,7 +29,7 @@ document.querySelectorAll('form[data-r2-upload]').forEach((form) => {
                 mime_type: file.type,
                 size: String(file.size),
             });
-            const response = await fetch('media-upload', {
+            const response = await fetch(form.dataset.uploadEndpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
                 body: requestBody,

@@ -52,6 +52,8 @@ $profileImageError = $profileImageError ?? '';
 $profileImageNotice = $profileImageNotice ?? '';
 $directMediaUploads = media_storage_uses_r2();
 $scriptDirectory = basename(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? ''))));
+$scriptPath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '')));
+$mediaUploadEndpoint = rtrim($scriptPath, '/') . '/media-upload';
 $profilePageHref = user_has_role($user, 'admin') && $scriptDirectory === 'admin' ? '../pages/profile' : 'profile';
 $profileImageBase = user_has_role($user, 'admin') && $scriptDirectory === 'admin' ? '../pages/profile-image' : 'profile-image';
 $notice = $notice ?? '';
@@ -220,7 +222,7 @@ $workspaceUrl = user_has_role($user, 'admin') ? 'dashboard#workspace' : '#worksp
                         <p class="eyebrow"><?= $editingArticle !== null ? 'EDIT DRAFT' : 'NEW STORY' ?></p>
                         <h2><?= $editingArticle !== null ? 'Edit your draft' : 'Write a story' ?></h2>
                         <p class="form-intro">Save a draft first, then send it to the publisher for review.</p>
-                        <form method="post" action="story-desk" enctype="multipart/form-data"<?= $directMediaUploads ? ' data-r2-upload data-upload-purpose="featured"' : '' ?>>
+                        <form method="post" action="story-desk" enctype="multipart/form-data"<?= $directMediaUploads ? ' data-r2-upload data-upload-purpose="featured" data-upload-endpoint="' . e($mediaUploadEndpoint) . '"' : '' ?>>
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="action" value="save">
                             <?php if ($directMediaUploads): ?><input type="hidden" name="featured_upload_token" value="" data-upload-token><?php endif; ?>
@@ -530,7 +532,7 @@ $workspaceUrl = user_has_role($user, 'admin') ? 'dashboard#workspace' : '#worksp
                         <?php endif; ?>
                         <span><?= e($user['name']) ?></span>
                     </div>
-                    <form method="post" action="profile" enctype="multipart/form-data"<?= $directMediaUploads ? ' data-r2-upload data-upload-purpose="profile"' : '' ?>>
+                    <form method="post" action="profile" enctype="multipart/form-data"<?= $directMediaUploads ? ' data-r2-upload data-upload-purpose="profile" data-upload-endpoint="' . e($mediaUploadEndpoint) . '"' : '' ?>>
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="upload-image">
                         <?php if ($directMediaUploads): ?><input type="hidden" name="profile_upload_token" value="" data-upload-token><?php endif; ?>
