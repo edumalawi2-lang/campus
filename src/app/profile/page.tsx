@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { updateProfile } from "@/app/actions/newsroom";
 import { requireUser } from "@/lib/auth";
-import { createSupabaseServiceClient } from "@/lib/supabase/server";
+import { createSupabaseServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,8 @@ export default async function ProfilePage({
 }: {
   searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+
   const user = await requireUser();
   const { error, saved } = await searchParams;
   let imageUrl: string | null = null;

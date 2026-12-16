@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getArticleImageUrl, getPublishedArticle } from "@/lib/content";
+import { isSupabaseConfigured } from "@/lib/supabase/server";
+import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +13,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
+  if (!isSupabaseConfigured()) return { title: "Supabase setup required" };
+
   const { slug } = await params;
   const article = await getPublishedArticle(slug);
   return article
@@ -23,6 +27,8 @@ export default async function ArticlePage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+
   const { slug } = await params;
   const article = await getPublishedArticle(slug);
   if (!article) notFound();

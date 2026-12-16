@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCustomPage } from "@/lib/content";
+import { isSupabaseConfigured } from "@/lib/supabase/server";
+import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +11,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
+  if (!isSupabaseConfigured()) return { title: "Supabase setup required" };
+
   const { slug } = await params;
   const page = await getCustomPage(slug);
   return { title: page?.title ?? "Page" };
@@ -19,6 +23,8 @@ export default async function CustomPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+
   const { slug } = await params;
   const page = await getCustomPage(slug);
   if (!page) notFound();

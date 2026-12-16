@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { createSupabaseServiceClient, createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  createSupabaseServiceClient,
+  createSupabaseServerClient,
+  isSupabaseConfigured,
+} from "@/lib/supabase/server";
+import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
 export const metadata: Metadata = { title: "Our newsroom team" };
 export const dynamic = "force-dynamic";
@@ -8,6 +13,8 @@ export const dynamic = "force-dynamic";
 const roleOrder = ["admin", "publisher", "editor", "reporter", "writer"];
 
 export default async function TeamPage() {
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+
   const supabase = await createSupabaseServerClient();
   const { data: roleRows, error: roleError } = await supabase
     .from("user_roles")

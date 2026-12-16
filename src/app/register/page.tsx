@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { signUp } from "@/app/actions/auth";
+import { isSupabaseConfigured } from "@/lib/supabase/server";
+import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
 export default async function RegisterPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string; registered?: string }>;
 }) {
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+
   const { error, registered } = await searchParams;
   return (
     <section className="auth-page">

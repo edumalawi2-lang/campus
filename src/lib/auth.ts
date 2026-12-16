@@ -17,6 +17,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     error: authError,
   } = await supabase.auth.getUser();
 
+  if (authError?.name === "AuthSessionMissingError") return null;
   if (authError) {
     throw new Error(`Could not verify the current user: ${authError.message}`);
   }

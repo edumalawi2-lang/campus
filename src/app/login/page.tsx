@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { signIn } from "@/app/actions/auth";
+import { isSupabaseConfigured } from "@/lib/supabase/server";
+import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
 const errors: Record<string, string> = {
   credentials: "The email or password was not recognized.",
@@ -13,6 +15,8 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ error?: string; setup?: string }>;
 }) {
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+
   const { error, setup } = await searchParams;
   return (
     <section className="auth-page">

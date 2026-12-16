@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { getArticleImageUrl, getCategories, getPublishedArticles } from "@/lib/content";
+import { isSupabaseConfigured } from "@/lib/supabase/server";
+import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
 export const metadata: Metadata = { title: "Latest news" };
 export const dynamic = "force-dynamic";
@@ -11,6 +13,8 @@ export default async function NewsPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+
   const { q = "" } = await searchParams;
   const [articles, categories] = await Promise.all([
     getPublishedArticles(q),
