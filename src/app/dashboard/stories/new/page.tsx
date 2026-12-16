@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { saveArticle } from "@/app/actions/newsroom";
 import { getCurrentUser, hasAnyRole } from "@/lib/auth";
@@ -20,9 +21,14 @@ export default async function NewStoryPage() {
 
   return (
     <section className="page-wrap content-section">
-      <p className="eyebrow">CAMPUS BUZZ / STORY DESK</p>
-      <h1 className="content-title">Start a story</h1>
-      <p className="content-intro">Save a private draft, then submit it for publisher review when it is ready.</p>
+      <div className="dashboard-heading">
+        <div>
+          <p className="eyebrow">STORY DESK / NEW DRAFT</p>
+          <h1>Start a story</h1>
+          <p>Save a private draft, then submit it for publisher review when it is ready.</p>
+        </div>
+        <Link className="dashboard-outline-action" href="/dashboard/stories">Back to story desk</Link>
+      </div>
       <form className="simple-form" action={saveArticle} encType="multipart/form-data">
         <label>Headline<input name="title" minLength={5} maxLength={180} required /></label>
         <label>Summary<textarea name="excerpt" minLength={10} maxLength={500} required /></label>

@@ -28,9 +28,13 @@ export default async function RoleRequestsPage({
 
   return (
     <section className="page-wrap content-section">
-      <p className="eyebrow">ADMIN / MEMBERS</p>
-      <h1 className="content-title">Role requests</h1>
-      <p className="content-intro">Review access requests before assigning newsroom roles.</p>
+      <div className="dashboard-heading">
+        <div>
+          <p className="eyebrow">ADMINISTRATION / PEOPLE</p>
+          <h1>Role requests</h1>
+          <p>Review access requests before assigning newsroom roles.</p>
+        </div>
+      </div>
       {updated && <p className="notice info">The role request was updated.</p>}
       {error && <p className="notice">The request could not be updated.</p>}
       {requests.length ? (

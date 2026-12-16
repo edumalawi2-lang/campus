@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -10,7 +11,7 @@ export type CurrentUser = {
   roles: string[];
 };
 
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -48,7 +49,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     profileBio: profile.profile_bio,
     roles: roleRows.map((row) => row.role),
   };
-}
+});
 
 export async function requireUser() {
   const user = await getCurrentUser();

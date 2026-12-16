@@ -27,8 +27,13 @@ export default async function ProfilePage({
 
   return (
     <section className="page-wrap content-section">
-      <p className="eyebrow">CAMPUS BUZZ / ACCOUNT</p>
-      <h1 className="content-title">Your profile</h1>
+      <div className="dashboard-heading">
+        <div>
+          <p className="eyebrow">ACCOUNT / PROFILE</p>
+          <h1>Your profile</h1>
+          <p>Keep your newsroom profile and contact details up to date.</p>
+        </div>
+      </div>
       {saved && <p className="notice info">Profile updated.</p>}
       {error && <p className="notice">Profile could not be updated. Check the details and image format.</p>}
       {imageUrl && <Image src={imageUrl} alt="Your profile" width={120} height={120} unoptimized style={{ width: 100, height: 100, borderRadius: "50%", objectFit: "cover" }} />}

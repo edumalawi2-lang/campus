@@ -20,28 +20,42 @@ export default async function CustomPagesAdmin({
 
   return (
     <section className="page-wrap content-section">
-      <p className="eyebrow">ADMIN / CONTENT</p>
-      <h1 className="content-title">Custom pages</h1>
+      <div className="dashboard-heading">
+        <div>
+          <p className="eyebrow">ADMINISTRATION / CONTENT</p>
+          <h1>Custom pages</h1>
+          <p>Create and manage the supporting pages on your public site.</p>
+        </div>
+      </div>
       {saved && <p className="notice info">Page saved.</p>}
       {error && <p className="notice">Page could not be saved. Check the fields and ensure the slug is unique.</p>}
-      {pages.map((page) => (
-        <details className="plain-list" key={page.id} style={{ marginBottom: 18 }}>
-          <summary><strong>{page.title}</strong> · {page.status} · /p/{page.slug}</summary>
-          <form className="simple-form" action={saveCustomPage} style={{ marginTop: 18 }}>
-            <input type="hidden" name="page_id" value={page.id} />
-            <label>Title<input name="title" defaultValue={page.title} minLength={2} maxLength={160} required /></label>
-            <label>URL slug<input name="slug" defaultValue={page.slug} maxLength={100} required /></label>
-            <label>Content<textarea name="body" defaultValue={page.body} maxLength={50000} required /></label>
-            <label>Status
-              <select name="status" defaultValue={page.status}>
-                <option value="draft">Draft</option><option value="published">Published</option>
-              </select>
-            </label>
-            <button className="news-button" type="submit">Save page</button>
-          </form>
-        </details>
-      ))}
-      <h2 style={{ marginTop: 32 }}>Create a page</h2>
+      {pages.length ? (
+        <div className="dashboard-page-list">
+          {pages.map((page) => (
+            <details className="dashboard-page-record" key={page.id}>
+              <summary>
+                <span><strong>{page.title}</strong><small>/p/{page.slug}</small></span>
+                <span className={`status-pill status-${page.status}`}>{page.status}</span>
+              </summary>
+              <form className="simple-form" action={saveCustomPage}>
+                <input type="hidden" name="page_id" value={page.id} />
+                <label>Title<input name="title" defaultValue={page.title} minLength={2} maxLength={160} required /></label>
+                <label>URL slug<input name="slug" defaultValue={page.slug} maxLength={100} required /></label>
+                <label>Content<textarea name="body" defaultValue={page.body} maxLength={50000} required /></label>
+                <label>Status
+                  <select name="status" defaultValue={page.status}>
+                    <option value="draft">Draft</option><option value="published">Published</option>
+                  </select>
+                </label>
+                <button className="news-button" type="submit">Save page</button>
+              </form>
+            </details>
+          ))}
+        </div>
+      ) : (
+        <p className="dashboard-empty-state">No custom pages yet. Create your first page below.</p>
+      )}
+      <h2 className="dashboard-subheading">Create a page</h2>
       <form className="simple-form" action={saveCustomPage}>
         <label>Title<input name="title" minLength={2} maxLength={160} required /></label>
         <label>URL slug<input name="slug" maxLength={100} required /></label>

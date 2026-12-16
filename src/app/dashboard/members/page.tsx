@@ -20,9 +20,13 @@ export default async function MembersPage() {
 
   return (
     <section className="page-wrap content-section">
-      <p className="eyebrow">ADMIN / NEWSROOM</p>
-      <h1 className="content-title">Members</h1>
-      <p className="content-intro">Approved newsroom members and their assigned roles.</p>
+      <div className="dashboard-heading">
+        <div>
+          <p className="eyebrow">ADMINISTRATION / PEOPLE</p>
+          <h1>Members</h1>
+          <p>Approved newsroom members and their assigned roles.</p>
+        </div>
+      </div>
       <div className="table-wrap">
         <table className="data-table">
           <thead><tr><th>Name</th><th>Roles</th><th>Joined</th><th>Profile</th></tr></thead>

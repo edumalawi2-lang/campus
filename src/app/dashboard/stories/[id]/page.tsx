@@ -37,9 +37,14 @@ export default async function EditStoryPage({
 
   return (
     <section className="page-wrap content-section">
-      <p className="eyebrow">CAMPUS BUZZ / STORY DESK</p>
-      <h1 className="content-title">{canEdit ? "Edit story" : "Review story"}</h1>
-      <p><span className={`status-pill status-${article.status}`}>{article.status}</span> <Link className="news-text-link" href="/dashboard/stories">Back to story desk</Link></p>
+      <div className="dashboard-heading">
+        <div>
+          <p className="eyebrow">STORY DESK / {canEdit ? "EDIT DRAFT" : "REVIEW"}</p>
+          <h1>{canEdit ? "Edit story" : "Review story"}</h1>
+          <p><span className={`status-pill status-${article.status}`}>{article.status}</span></p>
+        </div>
+        <Link className="dashboard-outline-action" href="/dashboard/stories">Back to story desk</Link>
+      </div>
       {saved && <p className="notice info">Draft saved.</p>}
       {error && <p className="notice">This action could not be completed. Check the story status, image and your role.</p>}
       {canEdit ? (

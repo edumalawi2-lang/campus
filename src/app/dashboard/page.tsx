@@ -1,21 +1,12 @@
 import Link from "next/link";
 import { getCurrentUser, hasAnyRole } from "@/lib/auth";
-import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { signOut } from "@/app/actions/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { DashboardIcon } from "@/components/dashboard-icon";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  if (!isSupabaseConfigured()) {
-    return (
-      <section className="page-wrap content-section">
-        <h1 className="content-title">Newsroom</h1>
-        <p className="notice">Configure Supabase before signing in to the newsroom.</p>
-      </section>
-    );
-  }
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -25,50 +16,124 @@ export default async function DashboardPage() {
     .select("id", { count: "exact", head: true })
     .eq("author_id", user.id);
   if (error) throw new Error(`Could not load your story count: ${error.message}`);
+  const canWrite = hasAnyRole(user, ["admin", "reporter", "writer", "editor", "publisher"]);
+  const canCreateStory = hasAnyRole(user, ["admin", "reporter", "writer", "editor"]);
+  const isAdmin = user.roles.includes("admin");
+  const firstName = user.name.trim().split(/\s+/)[0];
 
   return (
-    <section className="page-wrap content-section">
+    <section className="page-wrap content-section dashboard-overview">
       <div className="dashboard-heading">
         <div>
           <p className="eyebrow">CAMPUS BUZZ / NEWSROOM</p>
-          <h1>Welcome, {user.name}</h1>
-          <p>Your workspace for stories and newsroom activity.</p>
+          <h1>Overview</h1>
+          <p>Your newsroom activity and next steps, all in one place.</p>
         </div>
-        <form action={signOut}><button className="news-button news-button-outline" type="submit">Sign out</button></form>
+        <Link className="dashboard-outline-action" href="/">
+          View public site <DashboardIcon className="dashboard-external-icon" name="external" />
+        </Link>
       </div>
       {user.roles.length === 0 ? (
-        <div className="notice info">
-          Your account is active, but newsroom access is pending approval. You can update your profile while an administrator reviews your role request.
-        </div>
-      ) : (
-        <div className="workspace-card">
-          <div className="workspace-copy">
-            <p className="eyebrow">YOUR NEWSROOM DESK</p>
-            <h2>{user.roles.map((role) => role[0].toUpperCase() + role.slice(1)).join(" · ")}</h2>
-            <p>Keep your stories moving from first draft to publication.</p>
+        <div className="dashboard-pending">
+          <span className="dashboard-pending-icon"><DashboardIcon name="clock" /></span>
+          <div>
+            <strong>Your newsroom access is under review</strong>
+            <p>Your account is active. You can update your profile while an administrator reviews your role request.</p>
           </div>
-          {hasAnyRole(user, ["admin", "reporter", "writer", "editor"]) && (
-            <Link className="button button-light" href="/dashboard/stories/new">Write a story ↗</Link>
+        </div>
+      ) : null}
+      <section className="workspace-card dashboard-welcome-card">
+        <div className="workspace-copy">
+          <p className="eyebrow">YOUR NEWSROOM DESK</p>
+          <h2>{firstName ? `Welcome back, ${firstName}` : "Welcome back to Campus Buzz"}</h2>
+          <p>
+            {canWrite
+              ? "Keep your stories moving from first draft to publication."
+              : "Your profile is ready. We’ll let you know when newsroom access is approved."}
+          </p>
+          {canCreateStory && (
+            <Link className="button button-light dashboard-welcome-action" href="/dashboard/stories/new">
+              Start a story <DashboardIcon className="dashboard-external-icon" name="external" />
+            </Link>
           )}
         </div>
-      )}
-      <div className="dashboard-tools" style={{ marginTop: 24 }}>
-        <article className="workspace-card">
-          <div><p className="eyebrow">YOUR STORIES</p><h2>{count ?? 0}</h2><p>Drafts and published work</p></div>
-          <Link className="button button-light" href="/dashboard/stories">Open desk ↗</Link>
-        </article>
-        <article className="plain-list">
-          <strong>Quick links</strong>
-          <Link className="sidebar-link" href="/profile">Edit your profile</Link>
-          {user.roles.includes("admin") && (
-            <>
-              <Link className="sidebar-link" href="/dashboard/requests">Role requests</Link>
-              <Link className="sidebar-link" href="/dashboard/categories">Manage categories</Link>
-              <Link className="sidebar-link" href="/dashboard/pages">Custom pages</Link>
-            </>
+        <div aria-hidden="true" className="workspace-badge">
+          <span>CB</span><b><DashboardIcon name="sparkle" /></b>
+        </div>
+      </section>
+      <section aria-labelledby="dashboard-stats-title" className="activity-overview">
+        <div className="dashboard-section-title">
+          <div>
+            <p className="eyebrow">YOUR WORKSPACE</p>
+            <h2 id="dashboard-stats-title">At a glance</h2>
+          </div>
+        </div>
+        <div className="activity-grid activity-grid-dashboard">
+          <article className="activity-card">
+            <span className="activity-label">Your stories</span>
+            <strong className="activity-value">{count ?? 0}</strong>
+            <span className="activity-detail">Drafts and published work</span>
+          </article>
+          <article className="activity-card">
+            <span className="activity-label">Newsroom access</span>
+            <strong className="activity-value activity-value-text">
+              {user.roles.length ? "Active" : "Pending"}
+            </strong>
+            <span className="activity-detail">
+              {user.roles.length ? "Your role is approved" : "Waiting for administrator review"}
+            </span>
+          </article>
+          <article className="activity-card">
+            <span className="activity-label">Your role</span>
+            <strong className="activity-value activity-value-text">
+              {user.roles.length
+                ? user.roles.map((role) => role[0].toUpperCase() + role.slice(1)).join(", ")
+                : "Member"}
+            </strong>
+            <span className="activity-detail">Campus Buzz account</span>
+          </article>
+        </div>
+      </section>
+      <section aria-labelledby="dashboard-actions-title" className="dashboard-action-section">
+        <div className="dashboard-section-title">
+          <div>
+            <p className="eyebrow">GET THINGS DONE</p>
+            <h2 id="dashboard-actions-title">Quick actions</h2>
+          </div>
+        </div>
+        <div className="dashboard-tools">
+          {canWrite && (
+            <Link className="tool-card dashboard-action-card" href="/dashboard/stories">
+              <span className="tool-icon"><DashboardIcon name="stories" /></span>
+              <span className="dashboard-action-title">Story desk</span>
+              <span className="dashboard-action-copy">Manage drafts, submissions and reviews.</span>
+              <span className="tool-link">Open story desk <DashboardIcon className="dashboard-external-icon" name="external" /></span>
+            </Link>
           )}
-        </article>
-      </div>
+          {canCreateStory && (
+            <Link className="tool-card dashboard-action-card" href="/dashboard/stories/new">
+              <span className="tool-icon"><DashboardIcon name="plus" /></span>
+              <span className="dashboard-action-title">Write a story</span>
+              <span className="dashboard-action-copy">Start a draft and share a new perspective.</span>
+              <span className="tool-link">Create a draft <DashboardIcon className="dashboard-external-icon" name="external" /></span>
+            </Link>
+          )}
+          <Link className="tool-card dashboard-action-card" href="/profile">
+            <span className="tool-icon"><DashboardIcon name="profile" /></span>
+            <span className="dashboard-action-title">Your profile</span>
+            <span className="dashboard-action-copy">Update your bio and profile image.</span>
+            <span className="tool-link">Edit profile <DashboardIcon className="dashboard-external-icon" name="external" /></span>
+          </Link>
+          {isAdmin && (
+            <Link className="tool-card dashboard-action-card" href="/dashboard/requests">
+              <span className="tool-icon"><DashboardIcon name="requests" /></span>
+              <span className="dashboard-action-title">Role requests</span>
+              <span className="dashboard-action-copy">Review access requests from new members.</span>
+              <span className="tool-link">Review requests <DashboardIcon className="dashboard-external-icon" name="external" /></span>
+            </Link>
+          )}
+        </div>
+      </section>
     </section>
   );
 }
