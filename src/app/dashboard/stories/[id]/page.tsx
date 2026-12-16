@@ -1,0 +1,88 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { reviewArticle, saveArticle, submitArticle } from "@/app/actions/newsroom";
+import { getCurrentUser, hasAnyRole } from "@/lib/auth";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+export default async function EditStoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string; saved?: string }>;
+}) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  const { id } = await params;
+  const { error, saved } = await searchParams;
+  const supabase = await createSupabaseServerClient();
+  const [{ data: article, error: articleError }, { data: categories, error: categoriesError }] =
+    await Promise.all([
+      supabase.from("articles").select("*").eq("id", id).maybeSingle(),
+      supabase.from("news_categories").select("id, name").order("name"),
+    ]);
+  if (articleError) throw new Error(`Could not load the story: ${articleError.message}`);
+  if (categoriesError) throw new Error(`Could not load story categories: ${categoriesError.message}`);
+  if (!article) notFound();
+
+  const isPublisher = hasAnyRole(user, ["admin", "publisher"]);
+  const canEdit =
+    (article.author_id === user.id && article.status === "draft") ||
+    (user.roles.includes("admin") && article.status !== "published");
+  if (!canEdit && !isPublisher) redirect("/dashboard/stories");
+  const canSubmit = article.author_id === user.id && article.status === "draft";
+  const canReview = isPublisher && ["review", "approved"].includes(article.status);
+
+  return (
+    <section className="page-wrap content-section">
+      <p className="eyebrow">CAMPUS BUZZ / STORY DESK</p>
+      <h1 className="content-title">{canEdit ? "Edit story" : "Review story"}</h1>
+      <p><span className={`status-pill status-${article.status}`}>{article.status}</span> <Link className="news-text-link" href="/dashboard/stories">Back to story desk</Link></p>
+      {saved && <p className="notice info">Draft saved.</p>}
+      {error && <p className="notice">This action could not be completed. Check the story status, image and your role.</p>}
+      {canEdit ? (
+        <form className="simple-form" action={saveArticle} encType="multipart/form-data">
+          <input type="hidden" name="article_id" value={article.id} />
+          <label>Headline<input name="title" defaultValue={article.title} minLength={5} maxLength={180} required /></label>
+          <label>Summary<textarea name="excerpt" defaultValue={article.excerpt} minLength={10} maxLength={500} required /></label>
+          <label>Story section
+            <select name="category_id" defaultValue={String(article.category_id)} required>
+              {categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
+            </select>
+          </label>
+          <label>Story text<textarea name="body" defaultValue={article.body} minLength={30} maxLength={50000} required /></label>
+          {article.featured_image && <p className="muted">A featured image is already attached. Choose another file only to replace it.</p>}
+          <label>Replace featured image (JPG, PNG or WebP, max 5 MB)<input type="file" name="featured_image" accept="image/jpeg,image/png,image/webp" /></label>
+          <button className="news-button" type="submit">Save draft</button>
+        </form>
+      ) : (
+        <article className="plain-list">
+          <h2>{article.title}</h2>
+          <p>{article.excerpt}</p>
+          <div className="article-body">{article.body}</div>
+          {article.review_note && <p className="notice info"><strong>Feedback:</strong> {article.review_note}</p>}
+        </article>
+      )}
+      {canSubmit && (
+        <form action={submitArticle} style={{ marginTop: 18 }}>
+          <input type="hidden" name="article_id" value={article.id} />
+          <button className="news-button" type="submit">Submit for review</button>
+        </form>
+      )}
+      {canReview && (
+        <div className="content-section">
+          <form action={reviewArticle} className="simple-form">
+            <input type="hidden" name="article_id" value={article.id} />
+            <label>Publisher feedback (required when requesting changes)<textarea name="feedback" maxLength={1000} /></label>
+            <div className="inline-actions">
+              <button className="news-button" type="submit" name="review_action" value="publish">Publish story</button>
+              <button className="news-button news-button-outline" type="submit" name="review_action" value="request_changes">Request changes</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </section>
+  );
+}

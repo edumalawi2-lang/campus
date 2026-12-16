@@ -1,21 +1,29 @@
-FROM composer:2 AS dependencies
+FROM node:22-alpine AS base
 
+FROM base AS dependencies
 WORKDIR /app
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+COPY package.json package-lock.json* ./
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
-FROM php:8.3-apache
-
-RUN docker-php-ext-install pdo_mysql mbstring fileinfo simplexml \
-    && a2enmod rewrite headers
-
-WORKDIR /var/www/html
-COPY --from=dependencies /app/vendor ./vendor
+FROM base AS builder
+WORKDIR /app
+COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
-COPY docker-entrypoint.sh /usr/local/bin/campus-buzz-entrypoint
-RUN chmod +x /usr/local/bin/campus-buzz-entrypoint \
-    && mkdir -p storage/profile-images storage/featured-images \
-    && chown -R www-data:www-data storage
+RUN npm run build
 
-EXPOSE 80
-ENTRYPOINT ["campus-buzz-entrypoint"]
+FROM base AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+
+RUN addgroup --system --gid 1001 nodejs \
+    && adduser --system --uid 1001 nextjs
+
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
+EXPOSE 3000
+CMD ["node", "server.js"]

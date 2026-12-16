@@ -1,62 +1,83 @@
-# Deploying Campus Buzz on Vercel
+# Deploy Campus Buzz to Vercel
 
-Campus Buzz is a PHP/Apache application. Vercel does not provide an official PHP runtime, so this setup uses Vercel's [Beta Container Runtime](https://vercel.com/docs/functions/runtimes/container) to run the root `Dockerfile`.
+Campus Buzz is a Next.js App Router application. Authentication, PostgreSQL,
+and private image storage use Supabase; Vercel runs the Next.js application.
+The former PHP, MySQL and Cloudflare R2 deployment is no longer used.
 
-## Required external services
+## 1. Create Supabase project
 
-- MySQL or MariaDB reachable from Vercel
-- Cloudflare R2 bucket for private image storage (the app uses the S3-compatible API)
+Create a Supabase project, then open **SQL Editor** and run
+`supabase/migrations/20261216000000_initial_schema.sql`. The migration creates
+the newsroom tables, row-level security policies, role-review and publishing
+functions, and a private `newsroom-media` Storage bucket. Do not make the bucket
+public: published image URLs are signed by the server, while drafts remain
+private.
 
-The app must not rely on the container filesystem for sessions or uploaded images. Database-backed sessions and direct browser-to-R2 uploads are enabled with the environment variables below. Direct uploads keep image bytes out of Vercel's 4.5 MB request limit.
+In **Authentication → URL Configuration**, set the Site URL to your production
+Vercel domain. Add the production domain and any preview domains to Redirect
+URLs. Set `NEXT_PUBLIC_SITE_URL` to the corresponding origin for each Vercel
+environment. Enable email confirmation if you want new members to verify their
+email. Update the **Confirm signup** email template to link to
+`{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=signup`; the app verifies
+that token and establishes the Supabase session. The first administrator is
+provisioned by the one-time setup page and is confirmed automatically.
 
-## 1. Prepare the database
+## 2. Configure local development
 
-Create a production database and import `buzz.sql`. If this database already contains Campus Buzz tables, import the updated schema again; its `CREATE TABLE IF NOT EXISTS` statements add the session and pending-upload tables without replacing existing content.
-
-Create a database user restricted to this database. Vercel must be able to connect to the database host over TLS or a trusted network connection.
-
-## 2. Create and configure Cloudflare R2
-
-Create a private R2 bucket and an access key restricted to that bucket with object read, write, and delete permissions. Do not enable public bucket access; image reads are proxied through the app so unpublished story images remain protected.
-
-Configure bucket CORS to allow `PUT` from the production site origin and any Vercel preview origins you use. Allow the `Content-Type` request header. Limit origins to your actual site URLs rather than `*`. See Cloudflare's [R2 CORS guide](https://developers.cloudflare.com/r2/buckets/cors/).
-
-## 3. Deploy
-
-Import the repository into Vercel. The root `Dockerfile` selects the Container Runtime. Set these environment variables in the Vercel project settings for each environment:
+Copy `.env.example` to `.env.local` and set:
 
 | Variable | Value |
 | --- | --- |
-| `DB_HOST` | Managed database host |
-| `DB_PORT` | Database port, usually `3306` |
-| `DB_NAME` | Database name |
-| `DB_USERNAME` | Database user |
-| `DB_PASSWORD` | Database password |
-| `SESSION_STORAGE` | `database` |
-| `MEDIA_STORAGE` | `r2` |
-| `R2_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com` |
-| `R2_BUCKET` | Private bucket name |
-| `R2_ACCESS_KEY_ID` | R2 access key ID |
-| `R2_SECRET_ACCESS_KEY` | R2 secret access key |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable/anon key |
+| `NEXT_PUBLIC_SITE_URL` | Local or deployed app origin, without a trailing path |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key; server-only |
 
-Set `R2_REGION` to `auto` if your provider requires an explicit region. Never put production credentials in `storage/config.php` or commit them to Git.
+Install dependencies and run the local app:
 
-Deploy a preview first, configure its exact origin in R2 CORS, and verify login, profile images, draft uploads, publishing, and that unpublished images are inaccessible while signed out. Then configure the production domain/origin and deploy to production.
+```sh
+npm install
+npm run dev
+```
 
-After the first deployment, visit `/pages/setup` and create the initial administrator account.
+Never expose or commit `SUPABASE_SERVICE_ROLE_KEY`. It is only read in
+server-side setup and private-image signing code.
 
-## Existing uploads and secrets
+## 3. Deploy to Vercel
 
-Images previously stored in `storage/profile-images` or `storage/featured-images` are not copied automatically. Upload those files to R2 using the corresponding `profile-images/<user-id>/...` or `featured-images/<user-id>/...` key structure and update the database values before switching an existing site.
+Import the repository into Vercel using the **Next.js** preset and the project
+root. Add all four Supabase and site URL variables to the Vercel project
+settings for Preview and Production, then deploy. Vercel installs dependencies
+and runs the Next.js build automatically.
 
-`storage/config.php` is tracked in this repository. The Docker build excludes it, but check whether it contains real credentials. If it does, remove it from Git history as appropriate and rotate those credentials before deploying.
+After deployment, visit `/setup` once to create the first administrator. This
+endpoint closes after the first administrator role is assigned. Sign in, then
+review new accounts under **Role requests**. New members can request reporter,
+writer, editor or publisher roles during registration.
 
-The Docker build also excludes `temporary-hosting-diagnostic.php`; remove that diagnostic endpoint and rotate its embedded access token if the repository is public.
+## Data and image migration from the old PHP app
+
+The old MySQL password hashes cannot be used as Supabase Auth credentials.
+Users must register with Supabase Auth and request their newsroom roles again,
+or be invited/reset through Supabase Auth. Export and map any existing articles,
+categories, custom pages, roles and profile data into the corresponding
+Supabase tables before switching production traffic; this repository does not
+contain a production database export.
+
+Copy retained profile and featured-image files into the private
+`newsroom-media` bucket. Set each `profiles.profile_image` and
+`articles.featured_image` value to its object path (for example
+`<auth-user-uuid>/<image-name>.jpg`). Preserve draft images as private objects.
+Do not delete the original upload files until the new records and images have
+been verified in Supabase.
 
 ## Operational notes
 
-- Vercel Container Runtime is currently Beta; check Vercel's current availability and pricing before relying on it for production.
-- R2 object access stays private; the PHP endpoints authorize and stream profile and story images.
-- The database schema includes `app_sessions` and `pending_media_uploads`; do not remove these tables.
-- Set an R2 lifecycle rule to remove abandoned objects under the `pending/` prefix after one day.
-- Keep database and R2 credentials in Vercel environment variables. Do not expose R2 credentials in browser code.
+- The Supabase service-role key bypasses RLS; keep it in Vercel server
+  environment variables only.
+- The database policies restrict public reads to published stories and pages.
+  Drafts, review notes, profile images and newsroom images are not exposed
+  through public Storage access.
+- The old PHP app's tracked `storage/config.php` may contain credentials. It is
+  removed as part of this migration; rotate any credentials that were ever
+  committed or deployed.
