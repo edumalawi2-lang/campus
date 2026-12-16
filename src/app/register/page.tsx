@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signUp } from "@/app/actions/auth";
+import { PasswordInput } from "@/components/password-input";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
@@ -53,7 +54,7 @@ export default async function RegisterPage({
             <label htmlFor="email">Email address</label>
             <input id="email" name="email" type="email" autoComplete="email" required />
             <label htmlFor="password">Password <span className="label-hint">At least 12 characters</span></label>
-            <input id="password" name="password" type="password" minLength={12} autoComplete="new-password" required />
+            <PasswordInput id="password" name="password" minLength={12} autoComplete="new-password" required />
             <fieldset className="role-choice-group">
               <legend>Request one or more roles</legend>
               {[

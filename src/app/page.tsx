@@ -1,6 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getArticleImageUrl, getCategories, getPublishedArticles } from "@/lib/content";
+import {
+  getArticleImageUrl,
+  getCategories,
+  getHomepageHeroImageUrl,
+  getPublishedArticles,
+} from "@/lib/content";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
@@ -11,9 +16,10 @@ export default async function HomePage() {
     return <SupabaseSetupNotice />;
   }
 
-  const [articles, categories] = await Promise.all([
+  const [articles, categories, heroImageUrl] = await Promise.all([
     getPublishedArticles(),
     getCategories(),
+    getHomepageHeroImageUrl(),
   ]);
   const latest = await Promise.all(
     articles.slice(0, 3).map(async (article) => ({
@@ -38,18 +44,32 @@ export default async function HomePage() {
           </div>
           <div className="hero-note"><span className="note-line" /> A STUDENT-LED NEWSROOM</div>
         </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="art-orbit" />
-          <div className="art-orbit orbit-two" />
-          <div className="art-sun" />
-          <div className="art-panel">
-            <span className="panel-tag">CAMPUS FREQUENCY / 01</span>
-            <div className="soundwave">{Array.from({ length: 19 }, (_, i) => <i key={i} />)}</div>
-            <span className="panel-caption">STORIES IN MOTION</span>
+        {heroImageUrl ? (
+          <div className="hero-art hero-art-has-image">
+            <Image
+              className="hero-uploaded-image"
+              src={heroImageUrl}
+              alt="Campus Buzz homepage feature"
+              width={960}
+              height={720}
+              unoptimized
+              preload
+            />
           </div>
-          <span className="art-index">MZUNI · MALAWI</span>
-          <span className="art-spark">✳</span>
-        </div>
+        ) : (
+          <div className="hero-art" aria-hidden="true">
+            <div className="art-orbit" />
+            <div className="art-orbit orbit-two" />
+            <div className="art-sun" />
+            <div className="art-panel">
+              <span className="panel-tag">CAMPUS FREQUENCY / 01</span>
+              <div className="soundwave">{Array.from({ length: 19 }, (_, i) => <i key={i} />)}</div>
+              <span className="panel-caption">STORIES IN MOTION</span>
+            </div>
+            <span className="art-index">MZUNI · MALAWI</span>
+            <span className="art-spark">✳</span>
+          </div>
+        )}
         <div className="hero-bottom">
           <span>INFORMED BY OUR COMMUNITY</span>
           <span>INDEPENDENT <b>✳</b> CURIOUS <b>✳</b> LOCAL</span>

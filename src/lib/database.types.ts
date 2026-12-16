@@ -132,6 +132,20 @@ export type Database = {
           published_at?: string | null;
         }
       >;
+      site_settings: Table<
+        {
+          setting_key: string;
+          hero_image: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        },
+        {
+          setting_key: string;
+          hero_image?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        }
+      >;
     };
     Views: Record<string, never>;
     Functions: {

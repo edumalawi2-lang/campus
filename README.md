@@ -7,7 +7,8 @@ Auth, Postgres and private Storage.
 
 1. Create a Supabase project and run the contents of the SQL migrations in
    `supabase/migrations/` in filename order. On an existing project, run only
-   migrations added since its last migration.
+   migrations added since its last migration. This includes the admin-managed
+   homepage hero image setting.
 2. Copy `.env.example` to `.env.local` and add the project URL, anon key and
    server-only service-role key.
 3. Run `npm install` and `npm run dev`.

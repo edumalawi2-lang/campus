@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createFirstAdmin } from "@/app/actions/auth";
+import { PasswordInput } from "@/components/password-input";
 import { isSupabaseConfigured, createSupabaseServiceClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +55,7 @@ export default async function SetupPage({
                 <label htmlFor="email">Email address</label>
                 <input id="email" name="email" type="email" required />
                 <label htmlFor="password">Password <span className="label-hint">At least 12 characters</span></label>
-                <input id="password" name="password" type="password" minLength={12} required />
+                <PasswordInput id="password" name="password" minLength={12} required />
                 <button className="button form-submit" type="submit">Create administrator <span>↗</span></button>
               </form>
             </>

@@ -19,7 +19,7 @@ a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 
-.site-header { width: min(1240px, calc(100% - 80px)); height: 92px; margin: auto; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.site-header { position: relative; z-index: 20; width: min(1240px, calc(100% - 80px)); height: 92px; margin: auto; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 12px; }
 .brand-logos { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; }
 .brand-logo-campus { width: 46px; height: 46px; display: block; border: 1px solid rgba(33,27,42,.1); border-radius: 10px; object-fit: cover; }
@@ -27,6 +27,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .brand-logo-university { width: 42px; height: 46px; display: grid; place-items: center; overflow: hidden; border-radius: 8px; background: white; }
 .brand-logo-university-image { width: 100%; height: 100%; display: block; object-fit: contain; }
 .mobile-university-mark { display: none; }
+.mobile-site-nav { display: none; }
 .brand-copy { display: grid; gap: 4px; }
 .brand-copy strong { font-family: var(--display); font-size: 17px; font-weight: 800; letter-spacing: -.7px; }
 .brand-copy small { color: var(--muted); font: 9px var(--mono); letter-spacing: .5px; }
@@ -54,6 +55,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .hero-note { display: flex; align-items: center; gap: 10px; margin-top: 57px; color: #8c8491; font: 9px var(--mono); letter-spacing: .8px; }
 .note-line { width: 34px; height: 1px; background: var(--yellow); }
 .hero-art { position: absolute; top: 50%; right: 9%; width: 410px; height: 390px; transform: translateY(-48%); }
+.hero-art-has-image { height: 308px; }
+.hero-uploaded-image { width: 100%; height: 100%; display: block; border: 1px solid rgba(84, 35, 165, .16); border-radius: 14px; object-fit: cover; box-shadow: 16px 18px 0 rgba(49, 17, 95, .09); }
 .art-orbit { position: absolute; top: 20px; left: 36px; width: 335px; height: 335px; border: 1px solid rgba(84, 35, 165, .16); border-radius: 50%; }
 .orbit-two { top: 51px; left: 67px; width: 273px; height: 273px; border-color: rgba(84, 35, 165, .24); }
 .art-sun { position: absolute; top: 33px; right: 20px; width: 105px; height: 105px; border-radius: 50%; background: var(--yellow); }
@@ -147,6 +150,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .auth-card form { display: grid; }
 .auth-card label { display: flex; justify-content: space-between; margin: 0 0 8px; color: #39313f; font-size: 11px; font-weight: 700; }
 .auth-card input, .auth-card select { width: 100%; height: 45px; margin: 0 0 17px; padding: 0 12px; border: 1px solid #e3dee7; border-radius: 2px; outline: none; color: var(--ink); background: #fff; font-size: 12px; }
+.auth-card .password-input { position: relative; display: block; margin-bottom: 17px; }
+.auth-card .password-input input { margin-bottom: 0; padding-right: 43px; }
+.password-toggle { position: absolute; top: 50%; right: 6px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; transform: translateY(-50%); border: 0; border-radius: 4px; color: #746d7c; background: transparent; cursor: pointer; }
+.password-toggle:hover { color: var(--purple); background: #f8f5fb; }
+.password-toggle:focus-visible { outline: 2px solid var(--purple); outline-offset: 1px; }
+.password-toggle svg { width: 18px; height: 18px; display: block; }
 .auth-card input:focus, .auth-card select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(187, 48, 62, .1); }
 .auth-card input::placeholder { color: #aaa3ae; }
 .auth-card textarea { width: 100%; min-height: 86px; margin: 0 0 17px; padding: 10px 12px; resize: vertical; border: 1px solid #e3dee7; border-radius: 2px; outline: none; color: var(--ink); background: #fff; font: 12px/1.6 var(--sans); }
@@ -163,6 +172,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .register-layout .auth-card { padding: 30px 35px; }
 .register-layout .form-intro { margin-bottom: 18px; }
 .register-layout .auth-card input, .register-layout .auth-card select { height: 40px; margin-bottom: 12px; }
+.register-layout .auth-card .password-input { margin-bottom: 12px; }
+.register-layout .auth-card .password-input input { margin-bottom: 0; }
 .register-layout .auth-card textarea { min-height: 72px; margin-bottom: 12px; }
 .role-choice-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
 .role-choice-group legend { margin-bottom: 8px; color: #39313f; font-size: 11px; font-weight: 700; }
@@ -312,9 +323,20 @@ button, a { -webkit-tap-highlight-color: transparent; }
     .brand { gap: 9px; }
     .brand-copy strong { font-size: 15px; }
     .brand-copy small { font-size: 7px; }
-    .main-nav { gap: 13px; }
-    .main-nav .nav-link { display: none; }
-    .main-nav .button { min-height: 36px; padding: 0 11px; font-size: 10px; }
+    .main-nav { display: none; }
+    .mobile-site-nav { display: block; flex: 0 0 auto; }
+    .mobile-nav-toggle { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: white; cursor: pointer; }
+    .mobile-nav-toggle:hover { border-color: #cfc3df; background: #f8f5fb; }
+    .mobile-nav-toggle:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+    .mobile-nav-icon { width: 18px; display: grid; gap: 4px; }
+    .mobile-nav-icon span { height: 2px; display: block; border-radius: 2px; background: currentColor; transition: transform .18s, opacity .18s; }
+    .mobile-nav-icon.is-open span:nth-child(2) { opacity: 0; }
+    .mobile-nav-icon.is-open span:first-child { transform: translateY(6px) rotate(45deg); }
+    .mobile-nav-icon.is-open span:last-child { transform: translateY(-6px) rotate(-45deg); }
+    .mobile-nav-panel { position: absolute; z-index: 30; top: calc(100% + 12px); right: 0; width: min(270px, calc(100vw - 36px)); display: none; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 16px 38px rgba(33, 27, 42, .16); }
+    .mobile-nav-panel.is-open { display: grid; }
+    .mobile-nav-panel .nav-link { min-height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 8px; color: var(--ink); font-size: 13px; font-weight: 600; }
+    .mobile-nav-panel .nav-link:hover, .mobile-nav-panel .nav-link:focus-visible { color: var(--purple); background: #f8f5fb; }
     .mobile-university-mark { width: 33px; height: 36px; display: grid; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: white; }
     .mobile-university-mark img { width: 100%; height: 100%; display: block; object-fit: contain; }
     .hero { min-height: 720px; padding: 64px 25px 58px; }
@@ -817,6 +839,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .profile-image-card form { display: grid; }
 .profile-image-card input[type="file"] { width: 100%; min-height: 42px; margin: 0 0 6px; padding: 8px; border: 1px solid #e3dee7; color: var(--ink); background: white; font-size: 10px; }
 .profile-image-help { margin: 0 0 17px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.homepage-hero-preview { width: min(100%, 560px); aspect-ratio: 4 / 3; margin: 20px 0 25px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #f8f5fb; }
+.homepage-hero-preview img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .profile-image-current { display: flex; align-items: center; gap: 14px; margin: 20px 0; color: var(--ink); font-size: 12px; font-weight: 700; }
 .profile-image-preview, .profile-image-placeholder { width: 82px; height: 82px; display: grid; flex: 0 0 auto; place-items: center; overflow: hidden; border: 2px solid #e6b447; border-radius: 50%; color: #e6b447; background: #142031; font: 700 28px var(--display); }
 .profile-image-preview { display: block; object-fit: cover; }

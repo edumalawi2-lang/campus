@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signIn } from "@/app/actions/auth";
+import { PasswordInput } from "@/components/password-input";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
@@ -36,7 +37,7 @@ export default async function LoginPage({
             <label htmlFor="email">Email address</label>
             <input id="email" name="email" type="email" autoComplete="email" required />
             <label htmlFor="password">Password</label>
-            <input id="password" name="password" type="password" autoComplete="current-password" required />
+            <PasswordInput id="password" name="password" autoComplete="current-password" required />
             <button className="button form-submit" type="submit">Sign in <span>↗</span></button>
           </form>
           <p className="form-switch">New to the newsroom? <Link href="/register">Create an account</Link></p>

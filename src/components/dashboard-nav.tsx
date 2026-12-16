@@ -13,7 +13,7 @@ type DashboardNavProps = {
 const workspaceLinks = [
   { href: "/dashboard", label: "Overview", icon: "overview" as const },
   { href: "/dashboard/stories", label: "Story desk", icon: "stories" as const, requiresWriting: true },
-  { href: "/profile", label: "My profile", icon: "profile" as const },
+  { href: "/dashboard/settings", label: "Settings", icon: "profile" as const },
 ];
 
 const adminLinks = [
@@ -21,6 +21,7 @@ const adminLinks = [
   { href: "/dashboard/categories", label: "Categories", icon: "categories" as const },
   { href: "/dashboard/members", label: "Members", icon: "members" as const },
   { href: "/dashboard/pages", label: "Custom pages", icon: "pages" as const },
+  { href: "/dashboard/site-settings", label: "Site appearance", icon: "pages" as const },
 ];
 
 function NavigationLink({

@@ -122,6 +122,17 @@ export async function getArticleImageUrl(path: string | null) {
   return data.signedUrl;
 }
 
+export async function getHomepageHeroImageUrl() {
+  const supabase = await createSupabaseServerClient();
+  const { data: settings, error } = await supabase
+    .from("site_settings")
+    .select("hero_image")
+    .eq("setting_key", "homepage")
+    .maybeSingle();
+  if (error) throw new Error(`Could not load the homepage hero image: ${error.message}`);
+  return getArticleImageUrl(settings?.hero_image ?? null);
+}
+
 export async function getCustomPage(slug: string) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase

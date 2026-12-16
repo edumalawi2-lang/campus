@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { getCurrentUser, hasAnyRole } from "@/lib/auth";
+import { inspectImage } from "@/lib/image-upload";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 function text(formData: FormData, key: string) {
@@ -18,38 +19,6 @@ function slugify(value: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 150);
-}
-
-async function inspectImage(file: File) {
-  if (file.size > 5 * 1024 * 1024) return null;
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const isPng =
-    file.type === "image/png" &&
-    bytes.length >= 8 &&
-    bytes[0] === 0x89 &&
-    bytes[1] === 0x50 &&
-    bytes[2] === 0x4e &&
-    bytes[3] === 0x47 &&
-    bytes[4] === 0x0d &&
-    bytes[5] === 0x0a &&
-    bytes[6] === 0x1a &&
-    bytes[7] === 0x0a;
-  const isJpeg =
-    file.type === "image/jpeg" &&
-    bytes.length >= 3 &&
-    bytes[0] === 0xff &&
-    bytes[1] === 0xd8 &&
-    bytes[2] === 0xff;
-  const isWebp =
-    file.type === "image/webp" &&
-    bytes.length >= 12 &&
-    String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
-    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
-
-  if (isJpeg) return { extension: "jpg", bytes };
-  if (isPng) return { extension: "png", bytes };
-  if (isWebp) return { extension: "webp", bytes };
-  return null;
 }
 
 export async function saveArticle(formData: FormData) {
@@ -267,14 +236,14 @@ export async function updateProfile(formData: FormData) {
   const bio = text(formData, "profile_bio");
   const image = formData.get("profile_image");
   if (name.length < 2 || name.length > 80 || bio.length > 300) {
-    redirect("/profile?error=invalid");
+    redirect("/dashboard/settings?error=invalid");
   }
 
   const supabase = await createSupabaseServerClient();
   let profileImage = user.profileImage;
   if (image instanceof File && image.size > 0) {
     const imageData = await inspectImage(image);
-    if (!imageData) redirect("/profile?error=image");
+    if (!imageData) redirect("/dashboard/settings?error=image");
     profileImage = `${user.id}/${randomUUID()}.${imageData.extension}`;
     const { error: uploadError } = await supabase.storage
       .from("newsroom-media")
@@ -282,7 +251,7 @@ export async function updateProfile(formData: FormData) {
         contentType: image.type,
         upsert: false,
       });
-    if (uploadError) redirect("/profile?error=upload");
+    if (uploadError) redirect("/dashboard/settings?error=upload");
   }
 
   const { error } = await supabase
@@ -294,6 +263,6 @@ export async function updateProfile(formData: FormData) {
       updated_at: new Date().toISOString(),
     })
     .eq("id", user.id);
-  if (error) redirect("/profile?error=save");
-  redirect("/profile?saved=1");
+  if (error) redirect("/dashboard/settings?error=save");
+  redirect("/dashboard/settings?saved=1");
 }

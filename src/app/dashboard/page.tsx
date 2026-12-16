@@ -118,11 +118,11 @@ export default async function DashboardPage() {
               <span className="tool-link">Create a draft <DashboardIcon className="dashboard-external-icon" name="external" /></span>
             </Link>
           )}
-          <Link className="tool-card dashboard-action-card" href="/profile">
+          <Link className="tool-card dashboard-action-card" href="/dashboard/settings">
             <span className="tool-icon"><DashboardIcon name="profile" /></span>
-            <span className="dashboard-action-title">Your profile</span>
+            <span className="dashboard-action-title">Account settings</span>
             <span className="dashboard-action-copy">Update your bio and profile image.</span>
-            <span className="tool-link">Edit profile <DashboardIcon className="dashboard-external-icon" name="external" /></span>
+            <span className="tool-link">Edit settings <DashboardIcon className="dashboard-external-icon" name="external" /></span>
           </Link>
           {isAdmin && (
             <Link className="tool-card dashboard-action-card" href="/dashboard/requests">

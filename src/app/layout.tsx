@@ -2,14 +2,35 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { SiteMobileNav } from "@/components/site-mobile-nav";
 import "./globals.css";
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+const shareImage = "/assets/images/campus-buzz%20logo.jpg";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Campus Buzz | Mzuzu University",
     template: "%s | Campus Buzz",
   },
   description: "Campus news, student life and voices from the Mzuzu University community.",
+  openGraph: {
+    title: "Campus Buzz | Mzuzu University",
+    description: "Campus news, student life and voices from the Mzuzu University community.",
+    url: "/",
+    siteName: "Campus Buzz",
+    type: "website",
+    images: [{ url: shareImage, alt: "Campus Buzz logo" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Campus Buzz | Mzuzu University",
+    description: "Campus news, student life and voices from the Mzuzu University community.",
+    images: [shareImage],
+  },
 };
 
 function BrandLogos() {
@@ -55,6 +76,7 @@ function SiteHeader() {
       <span className="mobile-university-mark" aria-hidden="true">
         <Image src="/assets/images/mzuni-logo.png" alt="" width={36} height={40} />
       </span>
+      <SiteMobileNav />
     </header>
   );
 }
