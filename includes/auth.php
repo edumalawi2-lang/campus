@@ -6,10 +6,18 @@ require_once __DIR__ . '/database.php';
 date_default_timezone_set('Africa/Blantyre');
 
 if (session_status() === PHP_SESSION_NONE) {
+    $useDatabaseSessions = getenv('SESSION_STORAGE') === 'database'
+        || getenv('VERCEL') === '1';
+    if ($useDatabaseSessions) {
+        require_once __DIR__ . '/database_session_handler.php';
+        session_set_save_handler(new DatabaseSessionHandler(), true);
+    }
+
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => '/',
-        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'secure' => getenv('VERCEL') === '1'
+            || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
         'httponly' => true,
         'samesite' => 'Lax',
     ]);

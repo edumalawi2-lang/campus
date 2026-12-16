@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__) . '/includes/auth.php';
+require_once dirname(__DIR__) . '/includes/database.php';
 require_once dirname(__DIR__) . '/includes/article_images.php';
 
 $articleId = is_string($_GET['id'] ?? null) ? strtolower(trim($_GET['id'])) : '';
@@ -18,17 +18,24 @@ if ($article === false || !is_string($article['featured_image']) || $article['fe
     exit;
 }
 
-$viewer = current_user();
 $isPublic = $article['status'] === 'published';
-$isAuthorized = $viewer !== null
-    && (user_has_role($viewer, ['admin', 'publisher']) || $viewer['id'] === $article['author_id']);
-if (!$isPublic && !$isAuthorized) {
-    http_response_code($viewer === null ? 404 : 403);
-    exit;
+if (!$isPublic) {
+    require_once dirname(__DIR__) . '/includes/auth.php';
+    $viewer = current_user();
+    $isAuthorized = $viewer !== null
+        && (user_has_role($viewer, ['admin', 'publisher']) || $viewer['id'] === $article['author_id']);
+    if (!$isAuthorized) {
+        http_response_code($viewer === null ? 404 : 403);
+        exit;
+    }
 }
 
-$path = article_image_file_path($articleId, $article['featured_image']);
-if ($path === null || !is_file($path) || !is_readable($path)) {
+$path = article_image_file_path(
+    $articleId,
+    $article['featured_image'],
+    (string) $article['author_id']
+);
+if ($path === null || (!media_storage_uses_r2() && (!is_file($path) || !is_readable($path)))) {
     http_response_code(404);
     exit;
 }
@@ -39,9 +46,25 @@ $extensions = [
     'webp' => 'image/webp',
 ];
 $extension = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
-$fileSize = filesize($path);
-$fileInfo = new finfo(FILEINFO_MIME_TYPE);
-$mimeType = $fileInfo->file($path);
+$object = null;
+if (media_storage_uses_r2()) {
+    try {
+        $object = media_r2_client()->getObject([
+            'Bucket' => media_r2_bucket(),
+            'Key' => $path,
+        ]);
+    } catch (Throwable $error) {
+        error_log('Featured image retrieval failed: ' . $error->getMessage());
+        http_response_code(500);
+        exit;
+    }
+    $fileSize = (int) ($object['ContentLength'] ?? 0);
+    $mimeType = (string) ($object['ContentType'] ?? '');
+} else {
+    $fileSize = filesize($path);
+    $fileInfo = new finfo(FILEINFO_MIME_TYPE);
+    $mimeType = $fileInfo->file($path);
+}
 if (!isset($extensions[$extension])
     || $mimeType !== $extensions[$extension]
     || $fileSize === false
@@ -54,6 +77,14 @@ header('Content-Type: ' . $mimeType);
 header('Content-Length: ' . (string) $fileSize);
 header('Cache-Control: ' . ($isPublic ? 'public, max-age=300' : 'private, no-store'));
 header('X-Content-Type-Options: nosniff');
-if (readfile($path) === false) {
+if (media_storage_uses_r2()) {
+    $imageContents = $object['Body']->getContents();
+    if (strlen($imageContents) !== $fileSize) {
+        error_log('Featured image response size did not match object metadata.');
+        http_response_code(500);
+        exit;
+    }
+    echo $imageContents;
+} elseif (readfile($path) === false) {
     http_response_code(500);
 }

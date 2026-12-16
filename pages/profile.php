@@ -34,7 +34,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         } elseif ($action === 'upload-image') {
             try {
-                $fileName = store_profile_image($user, $_FILES['profile_image'] ?? []);
+                if (media_storage_uses_r2()) {
+                    $token = is_string($_POST['profile_upload_token'] ?? null)
+                        ? $_POST['profile_upload_token']
+                        : '';
+                    if ($token === '') {
+                        throw new InvalidArgumentException('Upload a profile image before saving.');
+                    }
+                    $fileName = store_profile_image_from_upload_token($user, $token);
+                } else {
+                    $fileName = store_profile_image($user, $_FILES['profile_image'] ?? []);
+                }
                 $_SESSION['user']['profile_image'] = $fileName;
                 header('Location: profile?notice=image-updated');
                 exit;
@@ -47,6 +57,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $profileImageError = 'Your profile image could not be saved. Please try again later.';
             } catch (PDOException $error) {
                 error_log('Profile image database update failed: ' . $error->getMessage());
+                $profileImageError = 'Your profile image could not be saved. Please try again later.';
+            } catch (RuntimeException $error) {
+                error_log('Profile image upload failed: ' . $error->getMessage());
                 $profileImageError = 'Your profile image could not be saved. Please try again later.';
             }
         } else {

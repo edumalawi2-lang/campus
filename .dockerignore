@@ -1,0 +1,7 @@
+.git
+.vercel
+vendor
+storage/config.php
+storage/profile-images/
+storage/featured-images/
+temporary-hosting-diagnostic.php

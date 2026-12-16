@@ -70,6 +70,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (!ctype_digit($formValues['category_id'])) {
             $formError = 'Choose a story section.';
         } else {
+            $newImageName = null;
+            $imageLinked = false;
             try {
                 $existingArticle = null;
                 if ($postedArticleId !== '') {
@@ -86,11 +88,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
                 $hasExistingFeaturedImage = $existingArticle !== null && article_has_featured_image($existingArticle);
-                $uploadedImage = validate_media_image_upload(
-                    $_FILES['featured_image'] ?? ['error' => UPLOAD_ERR_NO_FILE],
-                    $hasExistingFeaturedImage,
-                    'featured image'
-                );
+                $uploadedImage = null;
+                if (media_storage_uses_r2()) {
+                    $uploadToken = is_string($_POST['featured_upload_token'] ?? null)
+                        ? $_POST['featured_upload_token']
+                        : '';
+                    $fileUpload = $_FILES['featured_image'] ?? null;
+                    if ($uploadToken !== '') {
+                        $imageOwnerId = $existingArticle !== null
+                            ? (string) $existingArticle['author_id']
+                            : (string) $user['id'];
+                        $newImageName = promote_pending_media_upload(
+                            $uploadToken,
+                            $user,
+                            'featured',
+                            $imageOwnerId
+                        );
+                    } elseif (is_array($fileUpload)
+                        && ($fileUpload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                        throw new InvalidArgumentException('Upload the featured image before saving.');
+                    } elseif (!$hasExistingFeaturedImage) {
+                        throw new InvalidArgumentException('Choose a featured image to upload.');
+                    }
+                } else {
+                    $uploadedImage = validate_media_image_upload(
+                        $_FILES['featured_image'] ?? ['error' => UPLOAD_ERR_NO_FILE],
+                        $hasExistingFeaturedImage,
+                        'featured image'
+                    );
+                }
                 $savedArticleId = save_newsroom_article(
                     $user,
                     $postedArticleId !== '' ? $postedArticleId : null,
@@ -103,16 +129,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         article_image_storage_directory(),
                         $savedArticleId
                     );
-                    try {
-                        update_article_featured_image($savedArticleId, $newImageName);
-                    } catch (Throwable $error) {
-                        remove_article_featured_image($savedArticleId, $newImageName);
-                        throw $error;
-                    }
+                }
+                if ($newImageName !== null) {
+                    update_article_featured_image($savedArticleId, $newImageName);
+                    $imageLinked = true;
                     if ($existingArticle !== null
                         && is_string($existingArticle['featured_image'] ?? null)
                         && $existingArticle['featured_image'] !== '') {
-                        remove_article_featured_image($savedArticleId, (string) $existingArticle['featured_image']);
+                        remove_article_featured_image(
+                            $savedArticleId,
+                            (string) $existingArticle['featured_image'],
+                            (string) $existingArticle['author_id']
+                        );
                     }
                 }
                 header('Location: story-desk?notice=saved');
@@ -128,6 +156,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } catch (RuntimeException $error) {
                 error_log('Story image update failed: ' . $error->getMessage());
                 $formError = 'The story could not be saved. Please try again later.';
+            } finally {
+                if ($newImageName !== null && !$imageLinked) {
+                    remove_article_featured_image(
+                        $articleId,
+                        $newImageName,
+                        $existingArticle !== null ? (string) $existingArticle['author_id'] : (string) $user['id']
+                    );
+                }
             }
         }
         if ($articleId === '') {

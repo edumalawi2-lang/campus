@@ -6,6 +6,7 @@ if (!defined('DASHBOARD_CONTROLLER')) {
 
 require_once dirname(__DIR__) . '/includes/auth.php';
 require_once dirname(__DIR__) . '/includes/news.php';
+require_once dirname(__DIR__) . '/includes/media_uploads.php';
 $user = require_login();
 $users = user_has_role($user, 'admin') ? all_users() : [];
 $roleRequests = user_has_role($user, 'admin') ? pending_user_role_requests() : [];
@@ -49,6 +50,7 @@ $profileImage = $profileImage ?? find_user_profile_image((string) $user['id']);
 $profileBio = $profileBio ?? find_user_profile_bio((string) $user['id']);
 $profileImageError = $profileImageError ?? '';
 $profileImageNotice = $profileImageNotice ?? '';
+$directMediaUploads = media_storage_uses_r2();
 $scriptDirectory = basename(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? ''))));
 $profilePageHref = user_has_role($user, 'admin') && $scriptDirectory === 'admin' ? '../pages/profile' : 'profile';
 $profileImageBase = user_has_role($user, 'admin') && $scriptDirectory === 'admin' ? '../pages/profile-image' : 'profile-image';
@@ -218,9 +220,10 @@ $workspaceUrl = user_has_role($user, 'admin') ? 'dashboard#workspace' : '#worksp
                         <p class="eyebrow"><?= $editingArticle !== null ? 'EDIT DRAFT' : 'NEW STORY' ?></p>
                         <h2><?= $editingArticle !== null ? 'Edit your draft' : 'Write a story' ?></h2>
                         <p class="form-intro">Save a draft first, then send it to the publisher for review.</p>
-                        <form method="post" action="story-desk" enctype="multipart/form-data">
+                        <form method="post" action="story-desk" enctype="multipart/form-data"<?= $directMediaUploads ? ' data-r2-upload data-upload-purpose="featured"' : '' ?>>
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="action" value="save">
+                            <?php if ($directMediaUploads): ?><input type="hidden" name="featured_upload_token" value="" data-upload-token><?php endif; ?>
                             <?php if ($editingArticle !== null): ?><input type="hidden" name="article_id" value="<?= e((string) $editingArticle['id']) ?>"><?php endif; ?>
                             <label for="story-title">Headline</label>
                             <input id="story-title" name="title" type="text" minlength="5" maxlength="180" value="<?= e($formValues['title']) ?>" required>
@@ -234,6 +237,7 @@ $workspaceUrl = user_has_role($user, 'admin') ? 'dashboard#workspace' : '#worksp
                             <textarea id="story-excerpt" name="excerpt" rows="3" minlength="10" maxlength="500" required><?= e($formValues['excerpt']) ?></textarea>
                             <label for="story-featured-image">Featured image <span class="label-hint">JPEG, PNG or WebP · maximum 10 MB</span></label>
                             <input id="story-featured-image" name="featured_image" type="file" accept="image/jpeg,image/png,image/webp"<?= $hasExistingFeaturedImage ? '' : ' required' ?>>
+                            <?php if ($directMediaUploads): ?><p class="profile-image-help" role="status" data-upload-status></p><?php endif; ?>
                             <?php if ($hasExistingFeaturedImage && $editingArticle !== null): ?>
                                 <img class="story-featured-preview" src="../pages/article-image?id=<?= e(rawurlencode((string) $editingArticle['id'])) ?>" alt="Current featured image for this story">
                             <?php endif; ?>
@@ -526,12 +530,14 @@ $workspaceUrl = user_has_role($user, 'admin') ? 'dashboard#workspace' : '#worksp
                         <?php endif; ?>
                         <span><?= e($user['name']) ?></span>
                     </div>
-                    <form method="post" action="profile" enctype="multipart/form-data">
+                    <form method="post" action="profile" enctype="multipart/form-data"<?= $directMediaUploads ? ' data-r2-upload data-upload-purpose="profile"' : '' ?>>
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="upload-image">
+                        <?php if ($directMediaUploads): ?><input type="hidden" name="profile_upload_token" value="" data-upload-token><?php endif; ?>
                         <label for="profile-image">Profile image</label>
                         <input id="profile-image" name="profile_image" type="file" accept="image/jpeg,image/png,image/webp" required>
                         <p class="profile-image-help">JPEG, PNG or WebP. Maximum file size: 10 MB.</p>
+                        <?php if ($directMediaUploads): ?><p class="profile-image-help" role="status" data-upload-status></p><?php endif; ?>
                         <button class="button" type="submit">Upload profile image <span aria-hidden="true">↗</span></button>
                     </form>
                     <form class="profile-bio-form" method="post" action="profile">
@@ -633,5 +639,6 @@ $workspaceUrl = user_has_role($user, 'admin') ? 'dashboard#workspace' : '#worksp
             <a href="#top">BACK TO TOP <span aria-hidden="true">↑</span></a>
         </div>
     </footer>
+    <?php if ($directMediaUploads): ?><script src="../assets/js/r2-uploads.js"></script><?php endif; ?>
 </body>
 </html>

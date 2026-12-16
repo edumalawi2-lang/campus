@@ -103,3 +103,29 @@ CREATE TABLE IF NOT EXISTS custom_pages (
 ) ENGINE=InnoDB
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS app_sessions (
+    id VARCHAR(128) NOT NULL,
+    data MEDIUMBLOB NOT NULL,
+    expires_at INT UNSIGNED NOT NULL,
+    PRIMARY KEY (id),
+    KEY app_sessions_expires_at_index (expires_at)
+) ENGINE=InnoDB
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pending_media_uploads (
+    token CHAR(32) NOT NULL,
+    owner_id CHAR(16) NOT NULL,
+    purpose ENUM('profile', 'featured') NOT NULL,
+    object_key VARCHAR(255) NOT NULL,
+    mime_type VARCHAR(64) NOT NULL,
+    size_bytes BIGINT UNSIGNED NOT NULL,
+    expires_at DATETIME NOT NULL,
+    PRIMARY KEY (token),
+    KEY pending_media_uploads_owner_expiry_index (owner_id, expires_at),
+    CONSTRAINT pending_media_uploads_owner_fk
+        FOREIGN KEY (owner_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
