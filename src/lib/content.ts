@@ -7,6 +7,16 @@ export type Article = Database["public"]["Tables"]["articles"]["Row"] & {
   author_name: string;
 };
 
+export function formatPublishedDate(publishedAt: string | null) {
+  if (!publishedAt) return "Date unavailable";
+  return new Intl.DateTimeFormat("en-MW", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(publishedAt));
+}
+
 export async function getCategories() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
@@ -22,7 +32,7 @@ export async function getPublishedArticles(search = "", categoryId?: number) {
   let query = supabase
     .from("articles")
     .select(
-      "id, author_id, category_id, slug, title, excerpt, body, featured_image, status, review_note, created_at, updated_at, published_at",
+      "id, author_id, category_id, slug, title, excerpt, body, featured_image, is_flash, is_top, is_breaking, is_trending, status, review_note, created_at, updated_at, published_at",
     )
     .eq("status", "published")
     .order("published_at", { ascending: false });
@@ -78,7 +88,7 @@ export async function getPublishedArticle(slug: string) {
   const { data: article, error } = await supabase
     .from("articles")
     .select(
-      "id, author_id, category_id, slug, title, excerpt, body, featured_image, status, review_note, created_at, updated_at, published_at",
+      "id, author_id, category_id, slug, title, excerpt, body, featured_image, is_flash, is_top, is_breaking, is_trending, status, review_note, created_at, updated_at, published_at",
     )
     .eq("slug", slug)
     .eq("status", "published")

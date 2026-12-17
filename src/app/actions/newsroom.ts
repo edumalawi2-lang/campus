@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser, hasAnyRole } from "@/lib/auth";
 import { inspectImage } from "@/lib/image-upload";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { revalidatePath } from "next/cache";
 
 function text(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -32,6 +33,10 @@ export async function saveArticle(formData: FormData) {
   const excerpt = text(formData, "excerpt");
   const body = text(formData, "body");
   const categoryId = Number(text(formData, "category_id"));
+  const isFlash = formData.get("is_flash") === "on";
+  const isTop = formData.get("is_top") === "on";
+  const isBreaking = formData.get("is_breaking") === "on";
+  const isTrending = formData.get("is_trending") === "on";
   const image = formData.get("featured_image");
   const hasFile = image instanceof File && image.size > 0;
   if (
@@ -88,6 +93,10 @@ export async function saveArticle(formData: FormData) {
     excerpt,
     body,
     featured_image: featuredImage,
+    is_flash: isFlash,
+    is_top: isTop,
+    is_breaking: isBreaking,
+    is_trending: isTrending,
     review_note: "",
     updated_at: new Date().toISOString(),
   };
@@ -140,7 +149,11 @@ export async function reviewArticle(formData: FormData) {
     feedback,
   });
   if (error) redirect(`/dashboard/stories/${articleId}?error=review`);
-  redirect("/dashboard/stories?reviewed=1");
+  redirect(
+    action === "publish"
+      ? "/dashboard/stories?published=1"
+      : "/dashboard/stories?reviewed=1",
+  );
 }
 
 export async function reviewRoleRequest(formData: FormData) {
@@ -227,6 +240,31 @@ export async function saveCustomPage(formData: FormData) {
         .single();
   if (error) redirect("/dashboard/pages?error=save");
   redirect("/dashboard/pages?saved=1");
+}
+
+export async function updateArticlePlacement(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user || !hasAnyRole(user, ["admin", "publisher"])) {
+    redirect("/dashboard?error=access");
+  }
+  const articleId = text(formData, "article_id");
+  if (!articleId) redirect("/dashboard/stories?error=invalid");
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("articles")
+    .update({
+      is_flash: formData.get("is_flash") === "on",
+      is_top: formData.get("is_top") === "on",
+      is_breaking: formData.get("is_breaking") === "on",
+      is_trending: formData.get("is_trending") === "on",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", articleId)
+    .eq("status", "published");
+  if (error) redirect(`/dashboard/stories/${articleId}?error=placement`);
+  revalidatePath("/");
+  revalidatePath("/news");
+  redirect(`/dashboard/stories/${articleId}?saved=1`);
 }
 
 export async function updateProfile(formData: FormData) {

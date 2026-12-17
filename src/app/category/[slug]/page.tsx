@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getArticleImageUrl, getCategories, getPublishedArticles } from "@/lib/content";
+import { formatPublishedDate, getArticleImageUrl, getCategories, getPublishedArticles } from "@/lib/content";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
@@ -49,11 +49,20 @@ export default async function CategoryPage({
         <div className="article-list" style={{ marginTop: 32 }}>
           {news.map((article) => (
             <article className="article-card" key={article.id}>
-              {article.imageUrl ? <Image src={article.imageUrl} alt="" width={900} height={506} unoptimized /> : null}
+              {article.imageUrl ? (
+                <Link href={`/news/${article.slug}`} aria-label={`Read ${article.title}`}>
+                  <Image src={article.imageUrl} alt="" width={900} height={506} unoptimized />
+                </Link>
+              ) : null}
               <div className="article-card-content">
-                <span className="article-meta">{article.author_name}</span>
+                <span className="article-meta">{category.name}</span>
+                <div className="article-card-byline">
+                  <span>By {article.author_name}</span>
+                  <time dateTime={article.published_at ?? undefined}>{formatPublishedDate(article.published_at)}</time>
+                </div>
                 <h2><Link href={`/news/${article.slug}`}>{article.title}</Link></h2>
                 <p>{article.excerpt}</p>
+                <Link className="news-text-link" href={`/news/${article.slug}`}>Read full story ↗</Link>
               </div>
             </article>
           ))}

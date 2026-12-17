@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { getArticleImageUrl, getCategories, getPublishedArticles } from "@/lib/content";
+import { formatPublishedDate, getArticleImageUrl, getCategories, getPublishedArticles } from "@/lib/content";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
@@ -51,10 +51,24 @@ export default async function NewsPage({
           {news.map((article) => (
             <article className="article-card" key={article.id}>
               {article.imageUrl ? (
-                <Image src={article.imageUrl} alt="" width={900} height={506} unoptimized />
+                <Link href={`/news/${article.slug}`} aria-label={`Read ${article.title}`}>
+                  <Image src={article.imageUrl} alt="" width={900} height={506} unoptimized />
+                </Link>
               ) : null}
               <div className="article-card-content">
-                <span className="article-meta">{article.category_name} · {article.author_name}</span>
+                <span className="article-meta">{article.category_name}</span>
+                <div className="article-card-byline">
+                  <span>By {article.author_name}</span>
+                  <time dateTime={article.published_at ?? undefined}>{formatPublishedDate(article.published_at)}</time>
+                </div>
+                {(article.is_flash || article.is_top || article.is_breaking || article.is_trending) && (
+                  <div className="story-placement-badges" aria-label="News placement">
+                    {article.is_breaking && <span>Breaking</span>}
+                    {article.is_flash && <span>Flash</span>}
+                    {article.is_top && <span>Top</span>}
+                    {article.is_trending && <span>Trending</span>}
+                  </div>
+                )}
                 <h2><Link href={`/news/${article.slug}`}>{article.title}</Link></h2>
                 <p>{article.excerpt}</p>
                 <Link className="news-text-link" href={`/news/${article.slug}`}>Read story ↗</Link>

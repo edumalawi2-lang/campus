@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { reviewArticle, saveArticle, submitArticle } from "@/app/actions/newsroom";
+import { reviewArticle, saveArticle, submitArticle, updateArticlePlacement } from "@/app/actions/newsroom";
 import { getCurrentUser, hasAnyRole } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -32,7 +32,10 @@ export default async function EditStoryPage({
     (article.author_id === user.id && article.status === "draft") ||
     (user.roles.includes("admin") && article.status !== "published");
   if (!canEdit && !isPublisher) redirect("/dashboard/stories");
-  const canSubmit = article.author_id === user.id && article.status === "draft";
+  const isAdmin = user.roles.includes("admin");
+  const canSubmit =
+    article.author_id === user.id && article.status === "draft" && !isAdmin;
+  const canPublishDraftDirectly = isAdmin && article.status === "draft";
   const canReview = isPublisher && ["review", "approved"].includes(article.status);
 
   return (
@@ -58,6 +61,13 @@ export default async function EditStoryPage({
             </select>
           </label>
           <label>Story text<textarea name="body" defaultValue={article.body} minLength={30} maxLength={50000} required /></label>
+          <fieldset className="placement-fields">
+            <legend>Homepage and news placement</legend>
+            <label><input type="checkbox" name="is_flash" defaultChecked={article.is_flash} /> Flash news</label>
+            <label><input type="checkbox" name="is_top" defaultChecked={article.is_top} /> Top news</label>
+            <label><input type="checkbox" name="is_breaking" defaultChecked={article.is_breaking} /> Breaking news</label>
+            <label><input type="checkbox" name="is_trending" defaultChecked={article.is_trending} /> Trending news</label>
+          </fieldset>
           {article.featured_image && <p className="muted">A featured image is already attached. Choose another file only to replace it.</p>}
           <label>Replace featured image (JPG, PNG or WebP, max 5 MB)<input type="file" name="featured_image" accept="image/jpeg,image/png,image/webp" /></label>
           <button className="news-button" type="submit">Save draft</button>
@@ -76,17 +86,46 @@ export default async function EditStoryPage({
           <button className="news-button" type="submit">Submit for review</button>
         </form>
       )}
+      {canPublishDraftDirectly && (
+        article.featured_image ? (
+          <form action={reviewArticle} className="simple-form" style={{ marginTop: 18 }}>
+            <input type="hidden" name="article_id" value={article.id} />
+            <p className="muted">Admins can publish this draft directly without publisher approval.</p>
+            <button className="news-button" type="submit" name="review_action" value="publish">
+              Publish directly
+            </button>
+          </form>
+        ) : (
+          <p className="notice info" style={{ marginTop: 18 }}>
+            Add a featured image before publishing this draft.
+          </p>
+        )
+      )}
       {canReview && (
         <div className="content-section">
           <form action={reviewArticle} className="simple-form">
             <input type="hidden" name="article_id" value={article.id} />
-            <label>Publisher feedback (required when requesting changes)<textarea name="feedback" maxLength={1000} /></label>
+            <label>Review feedback (required when requesting changes)<textarea name="feedback" maxLength={1000} /></label>
             <div className="inline-actions">
               <button className="news-button" type="submit" name="review_action" value="publish">Publish story</button>
               <button className="news-button news-button-outline" type="submit" name="review_action" value="request_changes">Request changes</button>
             </div>
           </form>
         </div>
+      )}
+      {article.status === "published" && isPublisher && (
+        <form action={updateArticlePlacement} className="simple-form placement-panel">
+          <input type="hidden" name="article_id" value={article.id} />
+          <h2 className="dashboard-subheading">News placements</h2>
+          <fieldset className="placement-fields">
+            <legend>Choose where this published story appears</legend>
+            <label><input type="checkbox" name="is_flash" defaultChecked={article.is_flash} /> Flash news</label>
+            <label><input type="checkbox" name="is_top" defaultChecked={article.is_top} /> Top news</label>
+            <label><input type="checkbox" name="is_breaking" defaultChecked={article.is_breaking} /> Breaking news</label>
+            <label><input type="checkbox" name="is_trending" defaultChecked={article.is_trending} /> Trending news</label>
+          </fieldset>
+          <button className="news-button" type="submit">Update placements</button>
+        </form>
       )}
     </section>
   );

@@ -8,14 +8,14 @@ export const dynamic = "force-dynamic";
 export default async function StoryDeskPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; submitted?: string; reviewed?: string }>;
+  searchParams: Promise<{ error?: string; submitted?: string; reviewed?: string; published?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!hasAnyRole(user, ["admin", "reporter", "writer", "editor", "publisher"])) {
     redirect("/dashboard?error=access");
   }
-  const { error, submitted, reviewed } = await searchParams;
+  const { error, submitted, reviewed, published } = await searchParams;
   const supabase = await createSupabaseServerClient();
   let query = supabase
     .from("articles")
@@ -36,6 +36,7 @@ export default async function StoryDeskPage({
         )}
       </div>
       {submitted && <p className="notice info">Story submitted for review.</p>}
+      {published && <p className="notice info">Story published.</p>}
       {reviewed && <p className="notice info">Story review updated.</p>}
       {error && <p className="notice">{error === "image" ? "Use a JPG, PNG or WebP image up to 5 MB." : "The story action could not be completed. Check your permissions and try again."}</p>}
       {articles.length ? (

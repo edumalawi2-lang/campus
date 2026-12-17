@@ -11,8 +11,9 @@ SQL file in `supabase/migrations/` in filename order (paste the SQL, not the fil
 path). The initial migration creates the newsroom tables, row-level security
 policies, role-review and publishing functions, and a private `newsroom-media`
 Storage bucket. Later migrations update the signup trigger to save new members'
-optional biographies and add admin-managed homepage hero image settings. On an
-existing project, run only migrations added since its last migration. Do not
+optional biographies, add admin-managed homepage hero image settings, and allow
+administrators to publish draft stories directly without publisher approval. On
+an existing project, run only migrations added since its last migration. Do not
 make the bucket public: image URLs are signed by the server, while drafts remain
 private.
 

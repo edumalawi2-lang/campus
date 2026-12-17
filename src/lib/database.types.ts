@@ -84,6 +84,10 @@ export type Database = {
           excerpt: string;
           body: string;
           featured_image: string | null;
+          is_flash: boolean;
+          is_top: boolean;
+          is_breaking: boolean;
+          is_trending: boolean;
           status: string;
           review_note: string;
           created_at: string;
@@ -99,6 +103,10 @@ export type Database = {
           excerpt: string;
           body: string;
           featured_image?: string | null;
+          is_flash?: boolean;
+          is_top?: boolean;
+          is_breaking?: boolean;
+          is_trending?: boolean;
           status?: string;
           review_note?: string;
           created_at?: string;

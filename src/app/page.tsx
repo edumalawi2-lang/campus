@@ -5,6 +5,7 @@ import {
   getCategories,
   getHomepageHeroImageUrl,
   getPublishedArticles,
+  formatPublishedDate,
 } from "@/lib/content";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
@@ -27,9 +28,30 @@ export default async function HomePage() {
       imageUrl: await getArticleImageUrl(article.featured_image),
     })),
   );
+  const flashNews = articles.filter((article) => article.is_flash).slice(0, 8);
+  const breakingNews = articles.find((article) => article.is_breaking);
+  const topNews = await Promise.all(
+    articles.filter((article) => article.is_top).slice(0, 3).map(async (article) => ({
+      ...article,
+      imageUrl: await getArticleImageUrl(article.featured_image),
+    })),
+  );
+  const trendingNews = articles.filter((article) => article.is_trending).slice(0, 6);
 
   return (
     <>
+      {flashNews.length > 0 && (
+        <aside className="flash-news-bar" aria-label="Flash news">
+          <div className="page-wrap flash-news-inner">
+            <strong>FLASH NEWS</strong>
+            <div className="flash-news-items">
+              {flashNews.map((article) => (
+                <Link href={`/news/${article.slug}`} key={article.id}>{article.title}</Link>
+              ))}
+            </div>
+          </div>
+        </aside>
+      )}
       <section className="hero">
         <div className="hero-content">
           <p className="eyebrow"><span className="eyebrow-dot" /> THE CAMPUS, IN FOCUS</p>
@@ -75,6 +97,50 @@ export default async function HomePage() {
           <span>INDEPENDENT <b>✳</b> CURIOUS <b>✳</b> LOCAL</span>
         </div>
       </section>
+
+      {breakingNews && (
+        <aside className="breaking-news-bar" aria-label="Breaking news">
+          <span>BREAKING</span>
+          <Link href={`/news/${breakingNews.slug}`}>{breakingNews.title}</Link>
+          <Link href={`/news/${breakingNews.slug}`} aria-label={`Read ${breakingNews.title}`}>READ ↗</Link>
+        </aside>
+      )}
+
+      {(topNews.length > 0 || trendingNews.length > 0) && (
+        <section className="page-wrap news-highlights">
+          {topNews.length > 0 && (
+            <div className="top-news-column">
+              <div className="highlight-heading"><p>TOP NEWS</p><span>EDITOR&apos;S PICKS</span></div>
+              <div className="top-news-list">
+                {topNews.map((article) => (
+                  <article className="top-news-card" key={article.id}>
+                    {article.imageUrl ? (
+                      <Image src={article.imageUrl} alt="" width={600} height={360} unoptimized />
+                    ) : <div className="top-news-placeholder" />}
+                    <div>
+                      <span>{article.category_name}</span>
+                      <h3><Link href={`/news/${article.slug}`}>{article.title}</Link></h3>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+          {trendingNews.length > 0 && (
+            <aside className="trending-news-column">
+              <div className="highlight-heading"><p>TRENDING</p><span>WHAT&apos;S BUZZING</span></div>
+              <ol>
+                {trendingNews.map((article, index) => (
+                  <li key={article.id}>
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <Link href={`/news/${article.slug}`}>{article.title}</Link>
+                  </li>
+                ))}
+              </ol>
+            </aside>
+          )}
+        </section>
+      )}
 
       <section className="intro-section">
         <p className="section-label"><span>01</span> WHO WE ARE</p>
@@ -123,12 +189,19 @@ export default async function HomePage() {
             {latest.map((article) => (
               <article className="article-card" key={article.id}>
                 {article.imageUrl ? (
-                  <Image src={article.imageUrl} alt="" width={800} height={450} unoptimized />
+                  <Link href={`/news/${article.slug}`} aria-label={`Read ${article.title}`}>
+                    <Image src={article.imageUrl} alt="" width={800} height={450} unoptimized />
+                  </Link>
                 ) : null}
                 <div className="article-card-content">
-                  <span className="article-meta">{article.category_name} · {article.author_name}</span>
+                  <span className="article-meta">{article.category_name}</span>
+                  <div className="article-card-byline">
+                    <span>By {article.author_name}</span>
+                    <time dateTime={article.published_at ?? undefined}>{formatPublishedDate(article.published_at)}</time>
+                  </div>
                   <h2><Link href={`/news/${article.slug}`}>{article.title}</Link></h2>
                   <p>{article.excerpt}</p>
+                  <Link className="news-text-link" href={`/news/${article.slug}`}>Read full story ↗</Link>
                 </div>
               </article>
             ))}
