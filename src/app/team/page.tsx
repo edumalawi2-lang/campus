@@ -66,7 +66,7 @@ export default async function TeamPage() {
       <h1 className="content-title">Meet the team</h1>
       <p className="content-intro">A newsroom shaped by curious minds and many points of view.</p>
       <div className={members.length === 1 ? "team-grid team-grid-single" : "team-grid"}>
-        {members.map((member, index) => {
+        {members.map((member) => {
           const initials = member.name
             .split(/\s+/)
             .filter(Boolean)
@@ -78,8 +78,21 @@ export default async function TeamPage() {
           return (
             <article className="team-card" key={member.id}>
               <div className="team-card-cover">
-                <span>NEWSROOM / {String(index + 1).padStart(2, "0")}</span>
-                <b aria-hidden="true">✳</b>
+                <span>MZUNI CAMPUS BUZZ MEDIA</span>
+                <span className="team-card-logo-row" aria-hidden="true">
+                  <Image
+                    src="/assets/images/campus-buzz%20logo.jpg"
+                    alt=""
+                    width={44}
+                    height={44}
+                  />
+                  <Image
+                    src="/assets/images/mzuni-logo.png"
+                    alt=""
+                    width={44}
+                    height={44}
+                  />
+                </span>
               </div>
               <div className="team-card-body">
                 {member.imageUrl ? (
@@ -95,6 +108,7 @@ export default async function TeamPage() {
                   <div className="team-member-avatar" aria-hidden="true">{initials}</div>
                 )}
                 <span className="team-position">{member.roles.join(" · ")}</span>
+                <span className="team-verified"><b aria-hidden="true">✓</b> VERIFIED</span>
                 <h2>{member.name}</h2>
                 {member.profile_bio ? <p className="team-card-bio">{member.profile_bio}</p> : null}
               </div>

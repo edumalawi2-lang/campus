@@ -37,7 +37,11 @@ export function NewsShell({
               <strong>CAMPUS BUZZ</strong>
               <small>MZUZU UNIVERSITY NEWSROOM</small>
             </span>
-            <time dateTime={new Date().toISOString()}>{date}</time>
+            <span className="news-topbar-meta">
+              <time dateTime={new Date().toISOString()}>{date}</time>
+              <Link href="/contact">Advertise</Link>
+              <Link href="/login">Sign in</Link>
+            </span>
           </div>
         </div>
         <div className="news-container news-masthead">
@@ -54,13 +58,11 @@ export function NewsShell({
               <span className="news-wordmark-subtitle">THE CAMPUS, IN FOCUS</span>
             </span>
           </Link>
-          <div className="masthead-note">
-            <Image src="/assets/images/mzuni-logo.png" alt="" width={42} height={46} />
-            <span className="masthead-note-copy">
-              <strong>MZUZU UNIVERSITY</strong>
-              <small>Independent stories for our campus community.</small>
-            </span>
-          </div>
+          <Link className="masthead-ad" href="/contact" aria-label="Advertise with Campus Buzz">
+            <span>ADVERTISEMENT</span>
+            <strong>Put your brand in front of the campus community.</strong>
+            <small>Advertise with Campus Buzz ↗</small>
+          </Link>
           <div className="masthead-actions">
             <Link className="news-login-link" href="/login">Sign in</Link>
             <Link className="news-button" href="/register">Join the newsroom <span aria-hidden="true">↗</span></Link>

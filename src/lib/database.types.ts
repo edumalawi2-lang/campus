@@ -146,12 +146,14 @@ export type Database = {
         {
           setting_key: string;
           hero_image: string | null;
+          founder_signature: string | null;
           updated_at: string;
           updated_by: string | null;
         },
         {
           setting_key: string;
           hero_image?: string | null;
+          founder_signature?: string | null;
           updated_at?: string;
           updated_by?: string | null;
         }
