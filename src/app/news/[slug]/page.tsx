@@ -6,11 +6,13 @@ import {
   formatPublishedDate,
   formatVisitorCount,
   getArticleImageUrl,
+  getCategories,
   getPublishedArticle,
   incrementArticleViews,
 } from "@/lib/content";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
+import { NewsShell } from "@/components/news-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -36,35 +38,60 @@ export default async function ArticlePage({
   if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
 
   const { slug } = await params;
-  const article = await getPublishedArticle(slug);
+  const [article, categories] = await Promise.all([
+    getPublishedArticle(slug),
+    getCategories(),
+  ]);
   if (!article) notFound();
   const viewCount = await incrementArticleViews(article.id);
   const imageUrl = await getArticleImageUrl(article.featured_image);
 
   return (
-    <article className="page-wrap content-section full-news-article">
-      <Link className="news-text-link" href="/news">← All news</Link>
-      <header className="full-news-header">
-        <p className="news-kicker"><Link href={`/category/${article.category_slug}`}>{article.category_name}</Link></p>
-        <h1 className="content-title">{article.title}</h1>
-        <p className="content-intro">{article.excerpt}</p>
-        <div className="full-news-byline">
-          <span className="byline-avatar" aria-hidden="true">{article.author_name.slice(0, 1).toUpperCase()}</span>
-          <span><strong>{article.author_name}</strong><small>Author</small></span>
-          <span className="byline-divider" aria-hidden="true" />
-          <span><strong>{formatPublishedDate(article.published_at)}</strong><small>Published</small></span>
-          <span className="byline-divider" aria-hidden="true" />
-          <span><strong>{formatVisitorCount(viewCount)}</strong><small>Story visitors</small></span>
-        </div>
-      </header>
-      {imageUrl ? (
-        <Image className="article-hero-image" src={imageUrl} alt="" width={1200} height={675} unoptimized />
-      ) : null}
-      <div className="article-body full-news-body">{article.body}</div>
-      <footer className="full-news-footer">
-        <Link className="news-button news-button-outline" href="/news">Back to all news</Link>
-        <Link className="news-text-link" href={`/category/${article.category_slug}`}>More in {article.category_name} ↗</Link>
-      </footer>
-    </article>
+    <NewsShell categories={categories}>
+      <section className="news-container content-page">
+        <nav className="page-breadcrumb" aria-label="Breadcrumb">
+          <Link href="/news">News</Link>
+          <span>/</span>
+          <Link href={`/category/${article.category_slug}`}>{article.category_name}</Link>
+          <span>/</span>
+          <span>Story</span>
+        </nav>
+        <article className="article-page">
+          <header className="article-heading">
+            <Link className="article-category" href={`/category/${article.category_slug}`}>
+              {article.category_name}
+            </Link>
+            <h1>{article.title}</h1>
+            <p className="article-deck">{article.excerpt}</p>
+            <div className="article-byline">
+              <span>BY {article.author_name.toUpperCase()}</span>
+              <span>{formatPublishedDate(article.published_at)}</span>
+              <span>{formatVisitorCount(viewCount)}</span>
+            </div>
+          </header>
+          <div className={`article-art${imageUrl ? " article-art-with-image" : ""}`}>
+            {imageUrl && (
+              <Image
+                className="article-featured-image"
+                src={imageUrl}
+                alt=""
+                width={1200}
+                height={675}
+                unoptimized
+              />
+            )}
+            <span>{article.category_name}</span>
+            <b>CB</b>
+          </div>
+          <div className="article-body">{article.body}</div>
+          <footer className="full-news-footer">
+            <Link className="news-button news-button-outline" href="/news">Back to all news</Link>
+            <Link className="news-text-link" href={`/category/${article.category_slug}`}>
+              More in {article.category_name} ↗
+            </Link>
+          </footer>
+        </article>
+      </section>
+    </NewsShell>
   );
 }
