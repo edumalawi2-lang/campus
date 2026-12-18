@@ -48,7 +48,7 @@ export function createSupabaseServiceClient() {
 
   if (!url || !serviceRoleKey) {
     throw new Error(
-      "Initial administrator setup requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
+      "Server-side Supabase admin operations require NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
     );
   }
 

@@ -44,6 +44,13 @@ export function SiteMobileNav() {
             {link.label}
           </Link>
         ))}
+        <Link
+          className="mobile-nav-signin"
+          href="/login"
+          onClick={() => setIsOpen(false)}
+        >
+          Sign in <span aria-hidden="true">↗</span>
+        </Link>
       </nav>
     </div>
   );

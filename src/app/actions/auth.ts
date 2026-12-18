@@ -1,24 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/lib/supabase/server";
 
 function value(formData: FormData, key: string) {
   const entry = formData.get(key);
   return typeof entry === "string" ? entry.trim() : "";
-}
-
-async function siteUrl() {
-  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configuredUrl) return configuredUrl;
-
-  const requestHeaders = await headers();
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  const protocol = requestHeaders.get("x-forwarded-proto")?.split(",")[0] ?? "https";
-  if (!host) redirect("/register?error=setup");
-
-  return `${protocol}://${host}`;
 }
 
 export async function signIn(formData: FormData) {
@@ -52,22 +39,36 @@ export async function signUp(formData: FormData) {
     redirect("/register?error=roles");
   }
 
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.signUp({
+  const service = createSupabaseServiceClient();
+  const { data, error } = await service.auth.admin.createUser({
     email,
     password,
-    options: {
-      emailRedirectTo: new URL("/auth/confirm", await siteUrl()).toString(),
-      data: {
-        full_name: name,
-        profile_bio: bio,
-        requested_roles: [...new Set(requestedRoles)],
-      },
+    email_confirm: true,
+    user_metadata: {
+      full_name: name,
+      profile_bio: bio,
+      requested_roles: [...new Set(requestedRoles)],
     },
   });
 
   if (error || !data.user) redirect("/register?error=signup");
-  redirect("/register?registered=1");
+
+  const supabase = await createSupabaseServerClient();
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+  if (signInError) {
+    const { error: deleteError } = await service.auth.admin.deleteUser(data.user.id);
+    if (deleteError) {
+      throw new Error(
+        `Account creation succeeded but sign-in failed (${signInError.message}); the unused account could not be removed (${deleteError.message}).`,
+      );
+    }
+    redirect("/register?error=signup");
+  }
+
+  redirect("/dashboard");
 }
 
 export async function signOut() {

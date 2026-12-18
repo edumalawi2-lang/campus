@@ -98,6 +98,15 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <aside className="page-wrap home-banner" aria-label="Advertise with Campus Buzz">
+        <div className="home-banner-copy">
+          <span>ADVERTISEMENT</span>
+          <strong>Put your message in front of the Mzuzu University community.</strong>
+        </div>
+        <Link className="home-banner-link" href="/contact">Advertise with us <span aria-hidden="true">↗</span></Link>
+        <span className="home-banner-mark" aria-hidden="true">CB</span>
+      </aside>
+
       {breakingNews && (
         <aside className="breaking-news-bar" aria-label="Breaking news">
           <span>BREAKING</span>

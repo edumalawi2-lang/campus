@@ -93,6 +93,7 @@ export type Database = {
           created_at: string;
           updated_at: string;
           published_at: string | null;
+          view_count: number;
         },
         {
           id?: string;
@@ -112,6 +113,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           published_at?: string | null;
+          view_count?: number;
         }
       >;
       custom_pages: Table<
@@ -172,6 +174,10 @@ export type Database = {
       review_article: {
         Args: { article_id: string; review_action: string; feedback?: string };
         Returns: undefined;
+      };
+      increment_article_views: {
+        Args: { article_id: string };
+        Returns: number;
       };
     };
     Enums: Record<string, never>;

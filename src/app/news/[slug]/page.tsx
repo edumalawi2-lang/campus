@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatPublishedDate, getArticleImageUrl, getPublishedArticle } from "@/lib/content";
+import {
+  formatPublishedDate,
+  formatVisitorCount,
+  getArticleImageUrl,
+  getPublishedArticle,
+  incrementArticleViews,
+} from "@/lib/content";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
@@ -32,6 +38,7 @@ export default async function ArticlePage({
   const { slug } = await params;
   const article = await getPublishedArticle(slug);
   if (!article) notFound();
+  const viewCount = await incrementArticleViews(article.id);
   const imageUrl = await getArticleImageUrl(article.featured_image);
 
   return (
@@ -46,6 +53,8 @@ export default async function ArticlePage({
           <span><strong>{article.author_name}</strong><small>Author</small></span>
           <span className="byline-divider" aria-hidden="true" />
           <span><strong>{formatPublishedDate(article.published_at)}</strong><small>Published</small></span>
+          <span className="byline-divider" aria-hidden="true" />
+          <span><strong>{formatVisitorCount(viewCount)}</strong><small>Story visitors</small></span>
         </div>
       </header>
       {imageUrl ? (

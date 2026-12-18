@@ -17,6 +17,11 @@ export function formatPublishedDate(publishedAt: string | null) {
   }).format(new Date(publishedAt));
 }
 
+export function formatVisitorCount(count: number) {
+  const formatted = new Intl.NumberFormat("en-MW").format(count);
+  return `${formatted} ${count === 1 ? "visitor" : "visitors"}`;
+}
+
 export async function getCategories() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
@@ -32,7 +37,7 @@ export async function getPublishedArticles(search = "", categoryId?: number) {
   let query = supabase
     .from("articles")
     .select(
-      "id, author_id, category_id, slug, title, excerpt, body, featured_image, is_flash, is_top, is_breaking, is_trending, status, review_note, created_at, updated_at, published_at",
+      "id, author_id, category_id, slug, title, excerpt, body, featured_image, is_flash, is_top, is_breaking, is_trending, status, review_note, created_at, updated_at, published_at, view_count",
     )
     .eq("status", "published")
     .order("published_at", { ascending: false });
@@ -88,7 +93,7 @@ export async function getPublishedArticle(slug: string) {
   const { data: article, error } = await supabase
     .from("articles")
     .select(
-      "id, author_id, category_id, slug, title, excerpt, body, featured_image, is_flash, is_top, is_breaking, is_trending, status, review_note, created_at, updated_at, published_at",
+      "id, author_id, category_id, slug, title, excerpt, body, featured_image, is_flash, is_top, is_breaking, is_trending, status, review_note, created_at, updated_at, published_at, view_count",
     )
     .eq("slug", slug)
     .eq("status", "published")
@@ -119,6 +124,15 @@ export async function getPublishedArticle(slug: string) {
     category_slug: category.slug,
     author_name: author.name,
   } satisfies Article;
+}
+
+export async function incrementArticleViews(articleId: string) {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("increment_article_views", {
+    article_id: articleId,
+  });
+  if (error) throw new Error(`Could not record the story visit: ${error.message}`);
+  return data;
 }
 
 export async function getArticleImageUrl(path: string | null) {

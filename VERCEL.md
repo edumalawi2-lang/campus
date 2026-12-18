@@ -18,13 +18,11 @@ make the bucket public: image URLs are signed by the server, while drafts remain
 private.
 
 In **Authentication → URL Configuration**, set the Site URL to your production
-Vercel domain. Add the production domain and any preview domains to Redirect
-URLs. Set `NEXT_PUBLIC_SITE_URL` to the corresponding origin for each Vercel
-environment. Enable email confirmation if you want new members to verify their
-email. Update the **Confirm signup** email template to link to
-`{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=signup`; the app verifies
-that token and establishes the Supabase session. The first administrator is
-provisioned by the one-time setup page and is confirmed automatically.
+Vercel domain. Set `NEXT_PUBLIC_SITE_URL` to the corresponding origin for each
+Vercel environment. New member accounts are created as confirmed accounts and
+their requested newsroom roles are assigned immediately, so they are redirected
+to the dashboard after signup. The first administrator is provisioned by the
+one-time setup page and is confirmed automatically.
 
 ## 2. Configure local development
 

@@ -7,11 +7,11 @@ import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; registered?: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
   if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
 
-  const { error, registered } = await searchParams;
+  const { error } = await searchParams;
   return (
     <section className="auth-page">
       <div className="auth-layout register-layout">
@@ -23,12 +23,7 @@ export default async function RegisterPage({
         <div className="auth-card">
           <p className="eyebrow">CAMPUS BUZZ / JOIN</p>
           <h2>Create your account</h2>
-          <p className="form-intro">Role requests are reviewed by the newsroom administrator.</p>
-          {registered && (
-            <p className="notice info">
-              Your account was created. Check your email to confirm it; newsroom role requests remain pending until approved.
-            </p>
-          )}
+          <p className="form-intro">Choose your newsroom roles and start from your dashboard.</p>
           {error && (
             <p className="form-alert">
               {error === "roles"

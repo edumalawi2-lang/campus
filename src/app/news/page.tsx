@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { formatPublishedDate, getArticleImageUrl, getCategories, getPublishedArticles } from "@/lib/content";
+import {
+  formatPublishedDate,
+  formatVisitorCount,
+  getArticleImageUrl,
+  getCategories,
+  getPublishedArticles,
+} from "@/lib/content";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
 
@@ -60,6 +66,7 @@ export default async function NewsPage({
                 <div className="article-card-byline">
                   <span>By {article.author_name}</span>
                   <time dateTime={article.published_at ?? undefined}>{formatPublishedDate(article.published_at)}</time>
+                  <span className="article-card-views">{formatVisitorCount(article.view_count)}</span>
                 </div>
                 {(article.is_flash || article.is_top || article.is_breaking || article.is_trending) && (
                   <div className="story-placement-badges" aria-label="News placement">
