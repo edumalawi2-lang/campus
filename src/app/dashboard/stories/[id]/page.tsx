@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { reviewArticle, saveArticle, submitArticle, updateArticlePlacement } from "@/app/actions/newsroom";
 import { getCurrentUser, hasAnyRole } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { AiArticleAssistant } from "@/components/ai-article-assistant";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,9 @@ export default async function EditStoryPage({
       {saved && <p className="notice info">Draft saved.</p>}
       {error && <p className="notice">This action could not be completed. Check the story status, image and your role.</p>}
       {canEdit ? (
-        <form className="simple-form" action={saveArticle} encType="multipart/form-data">
+        <>
+          <AiArticleAssistant />
+          <form className="simple-form" action={saveArticle} encType="multipart/form-data">
           <input type="hidden" name="article_id" value={article.id} />
           <label>Headline<input name="title" defaultValue={article.title} minLength={5} maxLength={180} required /></label>
           <label>Summary<textarea name="excerpt" defaultValue={article.excerpt} minLength={10} maxLength={500} required /></label>
@@ -60,7 +63,7 @@ export default async function EditStoryPage({
               {categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
             </select>
           </label>
-          <label>Story text<textarea name="body" defaultValue={article.body} minLength={30} maxLength={50000} required /></label>
+          <label>Story text<textarea id="story-body" name="body" defaultValue={article.body} minLength={30} maxLength={50000} required /></label>
           <fieldset className="placement-fields">
             <legend>Homepage and news placement</legend>
             <label><input type="checkbox" name="is_flash" defaultChecked={article.is_flash} /> Flash news</label>
@@ -71,7 +74,8 @@ export default async function EditStoryPage({
           {article.featured_image && <p className="muted">A featured image is already attached. Choose another file only to replace it.</p>}
           <label>Replace featured image (JPG, PNG or WebP, max 5 MB)<input type="file" name="featured_image" accept="image/jpeg,image/png,image/webp" /></label>
           <button className="news-button" type="submit">Save draft</button>
-        </form>
+          </form>
+        </>
       ) : (
         <article className="plain-list">
           <h2>{article.title}</h2>

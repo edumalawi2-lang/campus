@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { saveArticle } from "@/app/actions/newsroom";
 import { getCurrentUser, hasAnyRole } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { AiArticleAssistant } from "@/components/ai-article-assistant";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ export default async function NewStoryPage() {
         </div>
         <Link className="dashboard-outline-action" href="/dashboard/stories">Back to story desk</Link>
       </div>
+      <AiArticleAssistant />
       <form className="simple-form" action={saveArticle} encType="multipart/form-data">
         <label>Headline<input name="title" minLength={5} maxLength={180} required /></label>
         <label>Summary<textarea name="excerpt" minLength={10} maxLength={500} required /></label>
@@ -43,7 +45,7 @@ export default async function NewStoryPage() {
             {categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
           </select>
         </label>
-        <label>Story text<textarea name="body" minLength={30} maxLength={50000} required /></label>
+        <label>Story text<textarea id="story-body" name="body" minLength={30} maxLength={50000} required /></label>
         <fieldset className="placement-fields">
           <legend>Homepage and news placement</legend>
           <label><input type="checkbox" name="is_flash" /> Flash news</label>

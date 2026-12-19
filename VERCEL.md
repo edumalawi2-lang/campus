@@ -34,6 +34,7 @@ Copy `.env.example` to `.env.local` and set:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable/anon key |
 | `NEXT_PUBLIC_SITE_URL` | Local or deployed app origin, without a trailing path |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key; server-only |
+| `GEMINI_API_KEY` | Server-only Gemini API key for the dashboard article assistant |
 
 Install dependencies and run the local app:
 

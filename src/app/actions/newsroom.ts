@@ -22,6 +22,154 @@ function slugify(value: string) {
     .slice(0, 150);
 }
 
+type ArticleAssistantResult =
+  | { ok: true; text: string }
+  | { ok: false; error: string };
+
+type GeminiInteractionResponse = {
+  status?: string;
+  steps?: Array<{
+    type?: string;
+    content?: Array<{ type?: string; text?: string }>;
+  }>;
+  error?: { message?: string };
+};
+
+type ConversationMessage = {
+  role: "user" | "assistant";
+  text: string;
+};
+
+function conversationFromFormData(formData: FormData): ConversationMessage[] | null {
+  const raw = text(formData, "conversation");
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length > 30) return null;
+    const messages: ConversationMessage[] = [];
+    for (const entry of parsed) {
+      if (
+        typeof entry !== "object" ||
+        entry === null ||
+        !("role" in entry) ||
+        !("text" in entry) ||
+        (entry.role !== "user" && entry.role !== "assistant") ||
+        typeof entry.text !== "string" ||
+        entry.text.length > 50000
+      ) {
+        return null;
+      }
+      messages.push({ role: entry.role, text: entry.text });
+    }
+    return messages;
+  } catch {
+    return null;
+  }
+}
+
+export async function assistArticle(formData: FormData): Promise<ArticleAssistantResult> {
+  const user = await getCurrentUser();
+  if (!user || !hasAnyRole(user, ["admin", "reporter", "writer", "editor"])) {
+    return { ok: false, error: "Sign in with newsroom writing access to use AI assistance." };
+  }
+
+  const mode = text(formData, "mode");
+  const instruction = text(formData, "instruction");
+  const sourceText = text(formData, "source_text");
+  const conversation = conversationFromFormData(formData);
+  if (!["write", "edit", "polish"].includes(mode)) {
+    return { ok: false, error: "Choose a valid AI assistance mode." };
+  }
+  if (instruction.length > 1000 || sourceText.length > 50000) {
+    return { ok: false, error: "The AI request is too long." };
+  }
+  if (conversation === null) {
+    return { ok: false, error: "The conversation history is invalid." };
+  }
+  if (mode === "write" && instruction.length < 10) {
+    return { ok: false, error: "Describe what you want the article to cover." };
+  }
+  if (mode !== "write" && sourceText.length < 30) {
+    return { ok: false, error: "Add at least 30 characters of story text to edit or polish." };
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return { ok: false, error: "AI assistance is not configured." };
+  }
+
+  const systemInstruction =
+    "You are Campus Buzz's newsroom writing assistant. Help a Mzuzu University student journalist write accurate, clear, engaging campus news. Preserve facts and names from the provided text. Never invent quotes, statistics, events, or sources. Use a professional newspaper tone. Return only the article text, without headings, explanations, or markdown.";
+  const taskInstruction =
+    mode === "write"
+      ? "Write a complete article from the user's notes."
+      : mode === "edit"
+        ? "Edit and restructure the article for clarity, accuracy, flow, and strong newsroom style."
+        : "Polish the article for grammar, spelling, sentence flow, and concise professional style.";
+  const conversationText = conversation
+    .map((message) => `${message.role === "user" ? "User" : "Assistant"}: ${message.text}`)
+    .join("\n\n");
+  const input =
+    mode === "write"
+      ? `${taskInstruction}\n\nConversation so far:\n${conversationText || "No previous messages."}\n\nLatest user request:\n${instruction}`
+      : `${taskInstruction}\n\nConversation so far:\n${conversationText || "No previous messages."}\n\nAdditional direction:\n${instruction || "No additional direction."}\n\nArticle text:\n${sourceText}`;
+
+  let response: Response;
+  const abortController = new AbortController();
+  const timeout = setTimeout(() => abortController.abort(), 45_000);
+  try {
+    response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
+      {
+        method: "POST",
+        headers: {
+          "Api-Revision": "2026-05-20",
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify({
+          model: "gemini-helium",
+          system_instruction: systemInstruction,
+          input,
+        }),
+        cache: "no-store",
+        signal: abortController.signal,
+      },
+    );
+  } catch {
+    return { ok: false, error: "The AI service could not be reached." };
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  let data: GeminiInteractionResponse;
+  try {
+    data = await response.json() as GeminiInteractionResponse;
+  } catch {
+    return { ok: false, error: "The AI service returned an unreadable response." };
+  }
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      error: data.error?.message || `The AI service returned an error (${response.status}).`,
+    };
+  }
+
+  const output = data.steps
+    ?.filter((step) => step.type === "model_output")
+    .flatMap((step) => step.content ?? [])
+    .filter((content) => content.type === "text" && typeof content.text === "string")
+    .map((content) => content.text)
+    .join("\n")
+    .trim();
+  if (!output) {
+    return { ok: false, error: "The AI service did not return article text." };
+  }
+
+  return { ok: true, text: output };
+}
+
 export async function saveArticle(formData: FormData) {
   const user = await getCurrentUser();
   if (!user || !hasAnyRole(user, ["admin", "reporter", "writer", "editor"])) {
