@@ -116,7 +116,7 @@ export async function assistArticle(formData: FormData): Promise<ArticleAssistan
 
   let response: Response;
   const abortController = new AbortController();
-  const timeout = setTimeout(() => abortController.abort(), 45_000);
+  const timeout = setTimeout(() => abortController.abort(), 55_000);
   try {
     response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/interactions",
