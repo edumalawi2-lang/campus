@@ -128,9 +128,13 @@ export async function assistArticle(formData: FormData): Promise<ArticleAssistan
           "x-goog-api-key": apiKey,
         },
         body: JSON.stringify({
-          model: "gemini-helium",
+          model: "gemini-3.5-flash",
           system_instruction: systemInstruction,
           input,
+          generation_config: {
+            thinking_level: "low",
+            max_output_tokens: 3000,
+          },
         }),
         cache: "no-store",
         signal: abortController.signal,
